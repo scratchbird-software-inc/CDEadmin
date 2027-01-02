@@ -18,6 +18,7 @@ import hashlib
 import html
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -35,10 +36,10 @@ NOTATION = 'https://scratchbird-software-inc.github.io/ScratchBird-Notation/'
 REPORT = 'status/index.html'
 CHECKED = '1 January 2027'          # when a person or an AI last read these pages through
 # A menu, or a page that stands in the menu line by itself
-MENUS = [('Explore', [('tour.html', 'Pictures'), ('modules.html', 'Modules'), ('how-it-fits-together.html', 'How it fits together'), ('what-you-could-do.html', 'What you could do with it'), ('engines.html', 'Databases')]),
+MENUS = [('Explore', [('tour.html', 'Pictures'), ('built-from-experience.html', 'Built from experience'), ('modules.html', 'Modules'), ('how-it-fits-together.html', 'How it fits together'), ('what-you-could-do.html', 'What you could do with it'), ('engines.html', 'Databases')]),
          ('Learn', [('who-is-it-for.html', 'Who it is for'), ('start.html', 'Getting started'), (WIKI, 'Wiki'), ('faq.html', 'Questions and answers')]),
          ('Status report', REPORT),
-         ('Project', [('whats-in-alpha-0-4.html', 'What is in Alpha 0.4'), (REPO, 'Source code'), ('projects.html', 'Associated projects'), ('license.html', 'Licence')])]
+         ('Project', [('whats-in-alpha-0-4.html', 'What is in Alpha 0.4'), ('engineering.html', 'How we build it'), (REPO, 'Source code'), ('projects.html', 'Associated projects'), ('license.html', 'Licence')])]
 TAG = re.compile(r'<(\w+)((?:\s[^<>]*?)?)\st((?:\s[^<>]*?)?)>(.*?)</\1>', re.S)
 ATTRIBUTE = re.compile(r'\st-([a-z-]+)="([^"]*)"')
 FIRST = """(()=>{const d=document.documentElement,n=['light','dark','midnight','warm','forest','graphite','contrast-light','contrast-dark'],m=q=>matchMedia(q).matches,g=k=>{try{return localStorage.getItem(k)}catch{return null}};
@@ -112,7 +113,7 @@ def frame(name: str, meta: dict, body: str, checked: str = '<p t>Page checked on
     """The header, the menus and the footer around a page."""
     def item(to, label):
         return '<a href="%s"%s t>%s</a>' % (to, ' aria-current="page"' if to == name else '', label)
-    menus = ''.join(item(items, title) if isinstance(items, str) else '<details%s><summary t>%s</summary><div class="menu">%s</div></details>' % (' class="here"' if any(to == name for to, _ in items) else '', title, ''.join(item(*i) for i in items))
+    menus = ''.join(item(items, title) if isinstance(items, str) else '<details%s><summary t>%s</summary><div class="menu">%s</div></details>' % (' class="here"' if any(to in (name, meta.get('parent')) for to, _ in items) else '', title, ''.join(item(*i) for i in items))
                     for title, items in MENUS)
     themes = ''.join('<option value="%s" t>%s</option>' % i for i in THEMES.items())
     languages = '<option value="en">English</option>' + ''.join('<option value="%s" lang="%s">%s</option>' % (c, c, n) for c, n in LANGUAGES.items())
@@ -131,11 +132,12 @@ def frame(name: str, meta: dict, body: str, checked: str = '<p t>Page checked on
 <label><span class="hidden-text" t>Language</span><select data-language-list>{languages}</select></label>
 <label><span class="hidden-text" t>Colours</span><select data-theme-list>{themes}</select></label>
 <button class="menu-button" type="button" aria-expanded="false" aria-controls="menus" t>Menu</button></div></div>
-<div class="licence-line"><div><p t>Open source (<a href="license.html">PostgreSQL Licence</a>) · <a href="who-is-it-for.html">Alpha 0.4: not released yet, and not for data you need</a> · By <a href="https://scratchbird.ca">ScratchBird Software Inc.</a></p><a class="cta main" href="start.html" t>Get started</a></div></div></header>
+<div class="licence-line"><div><p t><a href="who-is-it-for.html">Pre-release software · Intended for evaluation and testing · Not for production use</a></p><a class="cta main" href="start.html" t>Get started</a></div></div></header>
 <main id="main">
 {body.strip()}
 </main>
-<footer><div><nav t-aria-label="More pages"><a href="{REPO}" t>Source code</a><a href="{REPO}/issues" t>Report a problem</a><a href="{BLOB}SECURITY.md" t>Security</a><a href="projects.html" t>Associated projects</a><a href="license.html" t>Licence</a></nav>
+<footer><div><p t>Open source (<a href="license.html">PostgreSQL Licence</a>) · By <a href="https://scratchbird.ca">ScratchBird Software Inc.</a></p>
+<nav t-aria-label="More pages"><a href="{REPO}" t>Source code</a><a href="{REPO}/issues" t>Report a problem</a><a href="{BLOB}SECURITY.md" t>Security</a><a href="projects.html" t>Associated projects</a><a href="license.html" t>Licence</a></nav>
 <p t>ScratchBird Studio was called ScratchRobin until 31 December 2026.</p>
 <p t>It began as an independent fork of pgAdmin 4 (9.17) and is not affiliated with the pgAdmin Development Team.</p>
 <p data-only-translated hidden t>This translation was made by AI and has not been checked by a person. If it differs from the English text, the English text is right.</p>
@@ -171,8 +173,9 @@ def reframed(old: str, texts: Texts, links: dict) -> str:
 def picture(m) -> str:
     """``@@picture name | what it shows (alt) | caption@@``"""
     name, alt, caption = [x.strip() for x in m[1].split('|')]
-    return ('<figure><button class="zoom" type="button"><img src="assets/screenshots/%s.png" width="1280" height="1024" loading="lazy" t-alt="%s"></button><figcaption><p t>%s</p></figcaption></figure>'
-            % (name, html.escape(alt), caption))
+    wide, high = struct.unpack('>II', (SITE / 'assets/screenshots' / (name + '.png')).read_bytes()[16:24])
+    return ('<figure><button class="zoom" type="button"><img src="assets/screenshots/%s.png" width="%d" height="%d" loading="lazy" t-alt="%s"></button><figcaption><p t>%s</p></figcaption></figure>'
+            % (name, wide, high, html.escape(alt), caption))
 
 
 def diagram(m) -> str:

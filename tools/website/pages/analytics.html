@@ -1,0 +1,39 @@
+<!--
+title: Analytics
+description: Analytics in ScratchBird Studio: business intelligence, dashboards, charts and a visual query builder over many databases.
+layout: learning
+parent: modules.html
+-->
+<p class="place"><a href="modules.html" t>The modules</a></p><h1 t>Analytics</h1>
+<p class="lead" t>Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.</p>
+<p t>This page describes the goal. Some of it works today, some is half done and some is only planned.</p>
+<div class="ctas"><a class="cta main" href="status/analytics.html" t>See how far this module is</a></div>
+<section><h2 t>What it is for</h2>
+<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th></tr></thead><tbody>
+<tr><td t><strong>Bring data together.</strong> A job holds the connections and the data that belong to one question. It can join tables from different databases.</td><td t>Data federation, data blending</td></tr>
+<tr><td t><strong>Keep a local copy.</strong> Data can stay live, or be copied into a local store and refreshed on a timetable.</td><td t>Caching, scheduled refresh</td></tr>
+<tr><td t><strong>Build a query without typing SQL.</strong> Choose tables, joins, groups and filters. The SQL that it makes is always there to read.</td><td t>Visual query builder</td></tr>
+<tr><td t><strong>Draw charts.</strong> Choose a chart, say which column goes where, and set its options.</td><td t>Data visualisation</td></tr>
+<tr><td t><strong>Make dashboards.</strong> Put charts and text on one page, with filters that act on all of them.</td><td t>Business intelligence (BI), dashboards</td></tr>
+<tr><td t><strong>Use work you already have.</strong> Bring in questions and dashboards from Metabase and Apache Superset, and take yours out again. Studio lists what it could not carry over.</td><td t>Import and export</td></tr>
+<tr><td t><strong>Approve before others rely on it.</strong> A job goes from a first try to an approved version. A change to an approved job starts a new version.</td><td t>Content governance, version control</td></tr>
+</tbody></table></div></section>
+<section><h2 t>What it looks like</h2>
+<div class="shots">
+@@picture 17-analytics-dashboard | A dashboard with several charts and filters | <strong>A dashboard.</strong> Several charts with shared filters.@@
+@@picture 16-analytics-job | An Analytics job with its connections, its data sources and its charts | <strong>A job.</strong> Everything that belongs to one question, in one place.@@
+@@picture 43-analytics-join-builder | Two data sources being joined | <strong>Join data.</strong> Two stored data sources become one.@@
+</div><p class="small" t>Real screens with sample data. Choose a picture to see it larger.</p></section>
+<div class="two"><section><h2 t>How it is meant to work: an example</h2><ol class="steps">
+<li t>Start a job, and choose the connections it may use.</li>
+<li t>Add the sales table from one database and the customers from another.</li>
+<li t>Join them, and keep a local copy that is refreshed each night.</li>
+<li t>Draw the sales for each region, and add a filter for the year.</li>
+<li t>Put the charts on a dashboard, and send it for approval.</li>
+</ol></section>
+<section><h2 t>Who would use it</h2><ul>
+<li t>Analysts, and people who answer questions with data</li>
+<li t>Managers who read dashboards</li>
+<li t>Developers who need figures from more than one system</li>
+</ul></section></div>
+<div class="ctas"><a class="cta" href="modules.html" t>All modules</a><a class="cta" href="how-it-fits-together.html" t>How it fits together</a></div>

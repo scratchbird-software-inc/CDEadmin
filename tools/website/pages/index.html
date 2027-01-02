@@ -8,6 +8,18 @@ layout: landing
 <div class="ctas"><a class="cta main" href="start.html" t>Get started</a><a class="cta" href="tour.html" t>See the pictures</a><a class="cta" href="status/index.html" t>See how far it is</a></div></div>
 <figure class="sheet"><button class="zoom" type="button"><img src="assets/screenshots/10-sql-editor.png" width="1280" height="1024" t-alt="The main window: a tree of databases on the left, and an SQL query with its result on the right"></button><figcaption t>The SQL editor with a query and its result. Real screen, taken from the program.</figcaption></figure></div>
 
+<section><h2 t>Built from experience. Designed around the way you work.</h2>
+<p t>Database professionals have spent decades adapting their workflows to the limitations of their software. ScratchBird Studio is being designed to reverse that relationship.</p>
+<p t>One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.</p>
+<fieldset class="six views"><legend class="hidden-text" t>Ways to show the same rows</legend>
+<label><input type="radio" name="view" checked><strong t>As a table</strong><span t>Good for comparing rows. The last columns are off the screen.</span></label><img src="assets/crops/view-table.webp" width="1208" height="600" loading="lazy" t-alt="Sales invoices as a table. The columns on the right are cut off">
+<label><input type="radio" name="view"><strong t>One row as a form</strong><span t>Every column of one row, with nothing to scroll.</span></label><img src="assets/crops/view-form.webp" width="1208" height="600" loading="lazy" t-alt="One sales invoice as a form that shows all twelve columns">
+<label><input type="radio" name="view"><strong t>All rows as forms</strong><span t>Every column of every row, one under the other.</span></label><img src="assets/crops/view-forms.webp" width="1208" height="600" loading="lazy" t-alt="Seven sales invoices as forms, one under the other, each with all twelve columns">
+<label><input type="radio" name="view"><strong t>Table and form together</strong><span t>The row you are on opens as a form. The others stay a table.</span></label><img src="assets/crops/view-both.webp" width="1208" height="600" loading="lazy" t-alt="The first sales invoice open as a form inside the table">
+</fieldset>
+<p t>The forms arrange themselves. Nobody has to design them, and the fields move to fit the space that you give them.</p>
+<div class="ctas"><a class="cta" href="built-from-experience.html" t>More ideas like this</a></div></section>
+
 <section><h2 t>What you can do with it</h2>
 <ul class="tasks">
 <li><img src="assets/crops/task-explore.webp" width="640" height="400" loading="lazy" t-alt="The rows of a table in a grid"><h3 t>Explore</h3><p t>A tree shows the servers, databases and tables you can reach. Open a table to see its rows.</p></li>
@@ -33,6 +45,16 @@ layout: landing
 <p t>We work on six databases first: PostgreSQL, MySQL, MariaDB, Firebird, SQLite and DuckDB. Eighteen more can be registered, and we will finish them one at a time.</p>
 <div class="ctas"><a class="cta" href="engines.html" t>The databases, one by one</a></div></section>
 
+<section><h2 t>Until there is an installer</h2>
+<p t>You cannot install Studio yet. There is still something to do, whatever you have time for.</p>
+<ul class="cards">
+<li><h3 t>Follow the road to the first release</h3><p t>The list of what must be done before Alpha 0.4, and how far each point is.</p><p><a href="status/release-gate.html" t>See the conditions</a></p></li>
+<li><h3 t>Look at the program</h3><p t>Real screens of every kind, with sample data.</p><p><a href="tour.html" t>See the pictures</a></p></li>
+<li><h3 t>Build it and try the demo</h3><p t>It starts with small sample databases, so that you do not need your own.</p><p><a href="start.html" t>Get started</a></p></li>
+<li><h3 t>Test it, or correct a translation</h3><p t>No person has checked the translations yet. One better sentence in your language already helps.</p><p><a href="@@BLOB@@CONTRIBUTING.md#testing-and-translations" t>How to help</a></p></li>
+<li><h3 t>Follow it or join in on GitHub</h3><p t>Watch the project for news, ask a question, or send a change.</p><p><a href="@@REPO@@" t>Open the project on GitHub</a></p></li>
+</ul></section>
+
 <section><h2 t>How far is it?</h2>
 <p t>A program reads the code and the results of its tests, and writes a report from them: what works, what is half done, what is missing and what we know is wrong. It is the only place on this site with such figures, so that they cannot disagree.</p>
 <div class="ctas"><a class="cta" href="status/index.html" t>The status report</a></div></section>
@@ -41,4 +63,4 @@ layout: landing
 <p t>ScratchBird Studio began as a tool for building the ScratchBird Engine, a Convergent Data Engine. To build that, we need to see how other database engines really behave, and to compare them.</p>
 <p t>Studio has since become a project of its own. It works without the ScratchBird Engine, and it does not support it yet, because large parts of that engine are being written again.</p>
 <p t>Studio is an independent open-source project in active development. People decide what is built and review the work, and AI writes much of the code. Only a person can mark a part as complete, and the status report shows what the tests have proven.</p>
-<div class="ctas"><a class="cta" href="who-is-it-for.html" t>Is it for you?</a><a class="cta" href="projects.html" t>The related projects</a></div></section>
+<div class="ctas"><a class="cta" href="engineering.html" t>How we build it</a><a class="cta" href="who-is-it-for.html" t>Is it for you?</a><a class="cta" href="projects.html" t>The related projects</a></div></section>

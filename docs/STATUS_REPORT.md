@@ -130,7 +130,7 @@ The check is not yet part of `make check-gates` or `verify_all.sh`. That follows
 
 ## 8. Decided and still to do
 
-* **ScratchBird support** is no longer part of Alpha 0.4. It is blocked until the ScratchBird Engine is ready.
+* **ScratchBird support** is no longer part of Alpha 0.4. It is blocked until the ScratchBird Engine is ready. The beta begins only when every module is built and all 25 databases are fully supported: the 24 open-source ones and the ScratchBird Engine (owner, 1 January 2027).
 * **The baseline** is a goal of the project (Planned): a recorded comparison of how the reference engines behave, to hold ScratchBird against. It needs a short specification of its own.
 * Data Developer was used in a browser on 31 December 2026, with two SQLite sample databases. What was found is in `docs/ALPHA400_FINDINGS.md`, items 135 to 153. Live servers were not used.
 * The other modules, and twenty more database engines, were audited on 31 December 2026 by reading the code. They have not been used in a browser for the report. What was found is in items 155 to 354 of the same list.

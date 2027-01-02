@@ -2,7 +2,9 @@
 
 **ScratchBird Studio** (Studio for short) is one application for looking at, querying, designing and monitoring many different databases. You do not need to be a programmer to use it, though it helps to know what a database is.
 
-> **Alpha 0.4 is in preparation and is not released yet.** These pages describe the development build as it stood on **31 December 2026**. When it is released it will be for playing with, reviewing and giving feedback on. **It promises nothing and is not for production use**: try it on databases you can afford to lose, and tell us what is wrong or missing.
+> **Pre-release software · Intended for evaluation and testing · Not for production use.**
+>
+> **Alpha 0.4 is in preparation and is not released yet.** These pages describe the development build as it stood on **31 December 2026**. When it is released it will be for playing with, reviewing and giving feedback on. Try it on databases you can afford to lose, and tell us what is wrong or missing.
 >
 > **State of the work:** Studio is unfinished. Every module has parts that work beside parts that do not. [The status report](https://scratchbird-software-inc.github.io/ScratchBird-Studio/status/) says which, for every part. It is the only place with figures, because a program makes it from the code.
 >

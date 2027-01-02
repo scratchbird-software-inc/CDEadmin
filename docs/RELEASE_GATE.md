@@ -8,8 +8,8 @@ A release goes out when it passes its gate: a list of conditions. The conditions
 
 | Release | Meaning | It ends when |
 | --- | --- | --- |
-| Alpha | Partly built. A chosen part of each module works. | Everything planned is built. |
-| Beta | Everything planned is built. It is in quality assurance, and faults are repaired. | Quality assurance passes. |
+| Alpha | Partly built. A chosen part of each module works. | Every module is built, and all 25 databases are fully supported. |
+| Beta | Every module is built, and all 25 databases are fully supported. It is in quality assurance, and faults are repaired. | Quality assurance passes. |
 | Gold | Quality assurance has passed. | |
 
 * **Alpha 0.4 is the first official build,** with installers for the three systems. Nobody has to build it. It is the fourth release: 0.1, 0.2 and 0.3 were given privately to a few people.
@@ -22,7 +22,8 @@ A release goes out when it passes its gate: a list of conditions. The conditions
 * **The alpha is for one person on one computer.**
 * **It is for Linux, macOS and Windows,** built and tested with GitHub's own tools.
 * **What is not ready is hidden.**
-* **The open-source database engines belong to the alpha.** Only the commercial ones wait for the beta, as add-ons, once the core is solid.
+* **The open-source database engines belong to the alpha.** Only the commercial ones wait for the beta, as add-ons, once the first 24 are solid.
+* **The beta begins only when all the modules are built and all 25 databases are fully supported: the 24 open-source ones and the ScratchBird Engine.** So the beta also waits until the ScratchBird Engine is ready.
 * **Signing the installers comes later.**
 * **Gold stays as it is,** apart from repairs, until the next planned release.
 
@@ -44,7 +45,7 @@ Each gate is a set of tasks that a person can do from start to end. A gate passe
 | 4. Answer | Turn data into charts, dashboards and reports. | **Analytics:** Library, Job workspace, Query builder, Display editor, Dashboard designer, Dashboard viewer<br>**Reporting:** Report editor, Template designer, Library |
 | 5. Work and watch | Keep what belongs to a piece of work together, and watch systems. | **Project Manager:** Project Explorer, Assets, Import assets, Plan<br>**Health Reporter:** Status, Configure |
 
-The remaining areas, and the other eighteen open-source databases, are for later alpha gates, because the beta begins when everything planned is built. **Data & Engine Manager:** Server administration, Engine tools, Version currency, Environments, Data quality, Command line, Discovery, ML and vector, Engine panels; **Project Manager:** Work items, Rotations and escalation, Schedules, Database state, Sharing, People and teams, Incident, Incident report, Runbook, Systems checks, Handover log, Notebooks; **Analytics:** Models, Monitor; **Design & Planning:** Diagram, Landscape, Whiteboard, Mind map, Document, Screen mesh designer; **Reporting:** Send, Schedules; **Data Developer:** Deploy, Pipelines, Streaming, Environments, Lineage, Data contracts, API designer; **Health Reporter:** Status map, Control, Reports, Engine, Import and export, Containment hierarchy, Tracing; **User Dashboard:** Customise, AI assistant, AI administration; **Notation tools:** Verifier.
+The remaining areas, the other eighteen open-source databases and the ScratchBird Engine are for later alpha gates, because the beta begins only when all of them are done. **Data & Engine Manager:** Server administration, Engine tools, Version currency, Environments, Data quality, Command line, Discovery, ML and vector, Engine panels; **Project Manager:** Work items, Rotations and escalation, Schedules, Database state, Sharing, People and teams, Incident, Incident report, Runbook, Systems checks, Handover log, Notebooks; **Analytics:** Models, Monitor; **Design & Planning:** Diagram, Landscape, Whiteboard, Mind map, Document, Screen mesh designer; **Reporting:** Send, Schedules; **Data Developer:** Deploy, Pipelines, Streaming, Environments, Lineage, Data contracts, API designer; **Health Reporter:** Status map, Control, Reports, Engine, Import and export, Containment hierarchy, Tracing; **User Dashboard:** Customise, AI assistant, AI administration; **Notation tools:** Verifier.
 
 `tools/status_report/alpha_gates.json` says which areas belong to each gate. The status report shows every gate as its own list of tasks, with its own percentage, and the page of each area names its gate.
 

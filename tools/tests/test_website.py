@@ -72,6 +72,7 @@ def test_links_and_files_of_a_page_exist(page):
 @pytest.mark.parametrize('page', PAGES, ids=lambda p: p.relative_to(SITE).as_posix())
 def test_a_page_loads_nothing_from_elsewhere(page):
     text = page.read_text(encoding='utf-8')
+    text = text.replace('<link rel="canonical" href="%s' % build.ADDRESS, '')      # the page's own address, for search engines: nothing is loaded from it
     assert not re.findall(r'(?:src|<link[^>]*href)="(?:https?:)?//', text)
     assert 'http' not in re.sub(r'/\*.*?\*/', '', CSS, flags=re.S)
 

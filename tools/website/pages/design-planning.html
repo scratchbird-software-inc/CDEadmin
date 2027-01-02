@@ -1,0 +1,40 @@
+<!--
+title: Design &amp; Planning
+description: Design & Planning in ScratchBird Studio: data modelling, ER diagrams, cube design, architecture diagrams and a data dictionary.
+layout: learning
+parent: modules.html
+-->
+<p class="place"><a href="modules.html" t>The modules</a></p><h1 t>Design &amp; Planning</h1>
+<p class="lead" t>Think about a database before you build it, and describe the ones you have.</p>
+<p t>This page describes the goal. Some of it works today, some is half done and some is only planned.</p>
+<div class="ctas"><a class="cta main" href="status/design-planning.html" t>See how far this module is</a></div>
+<section><h2 t>What it is for</h2>
+<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th></tr></thead><tbody>
+<tr><td t><strong>Model a database.</strong> Begin with names on a sketch, add types and keys, and end with a design for one kind of database.</td><td t>Data modelling, ER diagrams</td></tr>
+<tr><td t><strong>Start from what exists.</strong> Read a live database or a script into a diagram.</td><td t>Reverse engineering</td></tr>
+<tr><td t><strong>Turn a design into a change.</strong> Compare the design with the database, choose what to carry over, and get a script to review.</td><td t>Forward engineering, schema comparison</td></tr>
+<tr><td t><strong>Describe your data.</strong> Say what each table and column means, who owns it and how sensitive it is.</td><td t>Data dictionary, data catalogue</td></tr>
+<tr><td t><strong>Design cubes.</strong> Set up measures, dimensions and the totals worth keeping ready.</td><td t>OLAP, dimensional modelling</td></tr>
+<tr><td t><strong>Draw systems.</strong> Computers, services and databases, and how they are connected.</td><td t>Architecture diagrams, deployment diagrams</td></tr>
+<tr><td t><strong>Sketch and write.</strong> Whiteboards, mind maps, documents, and outlines of screens linked to the data they show.</td><td t>Wireframes, technical documentation</td></tr>
+</tbody></table></div></section>
+<section><h2 t>What it looks like</h2>
+<div class="shots">
+@@picture 31-erd-frappe-books | A diagram of tables and their relations | <strong>Draw a database.</strong> Tables read from a SQLite sample database, with the links of the sales invoice picked out.@@
+@@picture 50-cube-designer-bi-sales | The cube designer with a sales cube | <strong>Build a cube.</strong> Dimensions and measures over a sales table.@@
+@@picture 51-screen-mesh-bi-sales | A sketch of a screen for a table | <strong>Sketch a screen.</strong> A wireframe linked to the data it shows.@@
+</div><p class="small" t>Real screens with sample data. Choose a picture to see it larger.</p></section>
+<div class="two"><section><h2 t>How it is meant to work: an example</h2><ol class="steps">
+<li t>Sketch the new part of the system as boxes with names.</li>
+<li t>Add columns and keys, and choose the kind of database.</li>
+<li t>Read the real database in, and compare the two.</li>
+<li t>Choose the changes you want, and review the script.</li>
+<li t>Write down what the new columns mean.</li>
+</ol></section>
+<section><h2 t>Who would use it</h2><ul>
+<li t>Architects and data modellers</li>
+<li t>Developers who plan a new part of a system</li>
+<li t>Analysts who build cubes</li>
+<li t>People who must document what exists</li>
+</ul></section></div>
+<div class="ctas"><a class="cta" href="modules.html" t>All modules</a><a class="cta" href="how-it-fits-together.html" t>How it fits together</a></div>

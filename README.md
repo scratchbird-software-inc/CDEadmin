@@ -8,9 +8,21 @@
 
 ![ScratchBird Studio showing a database's tables and a live query result](docs/screenshots/10-sql-editor.png)
 
-> **This will be an alpha.** Alpha 0.4 will be the first official build, with installers, and the first one for everyone. Versions 0.1 to 0.3 were given privately to a few people. It is for people to play with, review and give feedback on. **It promises nothing and is not for production use.** Use disposable databases while you evaluate it, and tell us what you find, and read [What works today](#what-works-today).
+> **Pre-release software · Intended for evaluation and testing · Not for production use.**
+>
+> **This will be an alpha.** Alpha 0.4 will be the first official build, with installers, and the first one for everyone. Versions 0.1 to 0.3 were given privately to a few people. It is for people to play with, review and give feedback on. Use disposable databases while you evaluate it, tell us what you find, and read [What works today](#what-works-today).
 
 ---
+
+## Built from experience
+
+Database professionals have spent decades adapting their workflows to the limitations of their software. ScratchBird Studio is being designed to reverse that relationship.
+
+One example: a table with many columns is hard to read, because you scroll to the right and lose sight of where the row began. Studio can show the same rows as a table, one row as a form, all rows as forms, or the current row as a form inside the table. The forms arrange themselves, so every column is in view and nobody has to design them.
+
+![Rows shown as forms that arrange themselves](docs/screenshots/86-rows-as-forms.png)
+
+[More ideas like this](https://scratchbird-software-inc.github.io/ScratchBird-Studio/built-from-experience.html) are on the website.
 
 ## What can I do with it?
 
@@ -40,7 +52,7 @@ More pictures and walk-throughs are on the **[wiki tour](wiki/A-tour-of-ScratchB
 
 **The other 18 follow one at a time.** We work on a single database until it passes the same tests and meets the same requirements as the first six, release its support, and then start the next. Until a database has had its turn it is not part of the supported set. The ones coming are listed below.
 
-**We are starting with open-source databases.** All six above are open source. Commercial databases are planned as add-ons during the beta, once the first six are solid, one at a time and to the same standard.
+**We are starting with open-source databases.** All six above are open source. Commercial databases are planned as add-ons during the beta, once the first 24 are solid, one at a time and to the same standard. The beta begins only when every module is built and all 25 databases are fully supported: the 24 open-source ones and the ScratchBird Engine.
 
 | Kind | Coming next, as each one is ready |
 | :--- | :--- |

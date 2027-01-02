@@ -1,0 +1,44 @@
+<!--
+title: How we build it
+description: The engineering methodology of ScratchBird Studio: how a large project uses AI to write code, and how specifications, tests, evidence and acceptance by a person control it.
+layout: learning
+-->
+<p class="place" t>Project</p><h1 t>How we build it</h1>
+<p class="lead" t>AI writes much of the code of ScratchBird Studio. This page describes our engineering methodology: how the work is directed, checked and accepted, and where the method still has gaps.</p>
+<section><h2 t>Who does what</h2>
+<div class="scroll"><table><thead><tr><th t>Who</th><th t>What they do</th></tr></thead><tbody>
+<tr><td t>A person</td><td t>Decides what is built and in which order, settles open questions, and accepts finished parts.</td></tr>
+<tr><td t>AI</td><td t>Writes specifications, code and tests, reads the code again to find faults, and records what it finds.</td></tr>
+<tr><td t>Programs</td><td t>Run the tests, compare the records with the code, and make the status report. They do not take anybody's word for it.</td></tr>
+</tbody></table></div></section>
+<section><h2 t>From an idea to an accepted part</h2><ol class="steps">
+<li t><strong>Specification.</strong> Each module has a written specification. Decisions are recorded there with their date.</li>
+<li t><strong>Code and tests.</strong> AI writes both. The record of a change in Git names the AI model that helped to write it.</li>
+<li t><strong>Evidence.</strong> Every button and every part of a dialog has a record. It points to the code that does the job and to the tests that prove it.</li>
+<li t><strong>Check.</strong> A program compares the records with the code. When the code changes, the record has to be read again.</li>
+<li t><strong>Review in the running program.</strong> AI uses the part in a browser, as a person would, and writes down what worked and what did not.</li>
+<li t><strong>Acceptance.</strong> A person tries it and accepts it. Only then is it called complete.</li></ol></section>
+<section><h2 t>How progress is counted</h2>
+<p t>A percentage is counted and never estimated. A button counts for four things: it is in its place, it can be clicked, it does its job, and it has its own icon. A job that is half done counts as not done.</p>
+<p t>Work differs in size, so each part has a weight. Many easy parts cannot hide one hard part that is missing.</p>
+<div class="scroll"><table><thead><tr><th t>Size</th><th class="n" t>Weight</th><th t>Meaning</th></tr></thead><tbody>
+<tr><td t>Simple</td><td class="n">1</td><td t>One step, such as a choice or a switch.</td></tr>
+<tr><td t>Moderate</td><td class="n">5</td><td t>One whole job that reads or writes something.</td></tr>
+<tr><td t>Complex</td><td class="n">20</td><td t>Several steps that depend on each other, or a job that must still be right when it fails partway.</td></tr>
+<tr><td t>Major</td><td class="n">60</td><td t>A system of its own behind one button, such as long work that can be interrupted and must recover.</td></tr>
+</tbody></table></div></section>
+<section><h2 t>Rules that keep it honest</h2><ul>
+<li t>Only a test that passed counts as proof. A test that was skipped, is missing or failed is shown as such.</li>
+<li t>A program can lower the state of a part, but it can never raise it to reviewed or complete.</li>
+<li t>A review stops counting when the code that it covered changes.</li>
+<li t>Known faults are published with the part they belong to. For security faults we publish only the number until they are repaired.</li>
+<li t>When a database cannot do something, we write down the limit and the reason.</li>
+<li t>We use only code and pictures whose licence allows it, and we record where they came from.</li></ul></section>
+<section><h2 t>What is not good enough yet</h2><ul>
+<li t>One person accepts the work at present. That is slow, and one person can miss things.</li>
+<li t>The review in a browser is done by AI. It is useful, but it is not the same as a person trying the program.</li>
+<li t>Not every change is read by a second AI model or by a person before it goes in. We want to reach the point where several models check each other's work, and a person reviews and merges every change.</li>
+<li t>The translations were made by AI. No person has checked them yet.</li></ul></section>
+<section><h2 t>See it for yourself</h2>
+<p t>The records, the tests and the program that makes the report are in the source code. If you find a place where the report is wrong, please tell us.</p>
+<div class="ctas"><a class="cta main" href="status/index.html" t>The status report</a><a class="cta" href="@@BLOB@@docs/STATUS_REPORT.md" t>How the report is made</a><a class="cta" href="@@BLOB@@CONTRIBUTING.md" t>The guide for contributors</a></div></section>

@@ -282,7 +282,8 @@ def _engines_page(module: dict, svgs: dict, footer: str) -> str:
     body = ['<h1>%s</h1><p class="lead">%s</p><p>%s</p>' % (e(title), e(module['meta']['summary']), _stage(module)), _facts(_tool_facts(module['totals'])),
             '<p class="note">Read from the code. No server of these engines was started for this report. The page of each engine names the last live run on record.</p>',
             '<p>PostgreSQL, MySQL, MariaDB, SQLite, DuckDB and Firebird come first in this project and are judged in much more detail in the module pages. Every other engine is judged on the same short list of jobs. '
-            'The goal is the same for all of them: one engine at a time, until it meets what the first six have to meet.</p>']
+            'The goal is the same for all of them: one engine at a time, until it meets what the first six have to meet. '
+            'The beta begins only when every module is built and all 25 databases are fully supported: the 24 open-source ones and the ScratchBird Engine.</p>']
     body += [_engine_table(module, group) for group in _job_groups()]
     body.append('<h2>Engine by engine</h2>' + _picture('overview', svgs, 'Each bar is one engine: all its jobs together, weighted. Administration weighs most, so a good basic connection alone gives a low figure.', '%s: how much of each engine is done' % title, source))
     body.append('<h2>The tests behind these numbers</h2><p>%d separate tests are linked to jobs: %s. Tests that need a live server were not run, and are not counted as passed.</p>' % (len(tests), ', '.join('%d %s' % (tests.count(s), s) for s in ('passed', 'failed', 'skipped', 'not run') if tests.count(s)) or 'none collected yet'))

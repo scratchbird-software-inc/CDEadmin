@@ -21,6 +21,22 @@ not compatible, or from private or confidential specifications.
 Send defects to this project's own issue list, not to the pgAdmin Development Team.
 For a security problem, read SECURITY.md first.
 
+## Testing and translations
+
+You do not have to write code to help.
+
+- **Try it.** Build the demo as [the getting started page](https://scratchbird-software-inc.github.io/ScratchBird-Studio/start.html)
+  describes, do something you would do at work, and open an
+  [issue](https://github.com/scratchbird-software-inc/ScratchBird-Studio/issues) for what confused you, broke or is missing. Say which
+  database and which system you used.
+- **Correct a translation.** All translations were made by AI, and no person has checked them. The easiest
+  way is an issue that names the language and the page or screen, the sentence as it is, and the sentence as it should be.
+- **Or change it yourself.** The website has one file for each language in `tools/website/languages/`. Each line
+  there holds the English sentence and its translation; keep the tags such as `<a1>` and run
+  `python3 tools/website/build.py` afterwards. [docs/LANGUAGES.md](docs/LANGUAGES.md) says where the texts of the program are.
+
+## Rules
+
 Current work must follow these rules:
 
 - Provider code describes only behavior supported by the exact engine.

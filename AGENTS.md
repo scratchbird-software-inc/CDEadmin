@@ -743,7 +743,7 @@ report or describing progress in the README, website or wiki.
   report is the detailed task list and is updated as work is done. Speed, memory-leak and similar tests are release gates. Security is corrected in
   stages. Checking the languages is part of QA. There are several alpha gates, each for specific tasks; beta gates after
   the first follow from QA findings. The alpha is a single-user application for Linux, macOS and Windows, built and tested with GitHub's tools. What is not ready
-  is hidden. The open-source engines are in the alpha; only commercial engines are beta add-ons. Signing the installers comes later. Alpha 0.4 is the fourth release and the first official build (0.1 to 0.3 were private, targeted releases).
+  is hidden. The open-source engines are in the alpha; only commercial engines are beta add-ons, once the first 24 are solid. Beta begins only when every module is built and all 25 databases (the 24 and the ScratchBird Engine) are fully supported (owner, 2027-01-01). Signing the installers comes later. Alpha 0.4 is the fourth release and the first official build (0.1 to 0.3 were private, targeted releases).
   The five alpha gates and their order are approved: `tools/status_report/alpha_gates.json`. Alpha 0.4 has to pass gate 1 only; the later gates are for the alpha releases after it. Gold changes only by repairs until the next planned release. `docs/RELEASE_GATE.md` has the details.
 - The baseline (a recorded comparison of the reference engines' behaviour) is a
   planned goal and needs its own specification.
