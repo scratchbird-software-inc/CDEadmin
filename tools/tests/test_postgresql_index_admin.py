@@ -41,7 +41,7 @@ def test_facts_read_the_definition_back_through_the_parser():
 
 
 def test_create_with_every_clause():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     compiled = compile_index('create', {
         'name': 'ix one', 'schema': 'Sch ema', 'table': 'orders',
         'amname': 'GIST', 'indisunique': True, 'indnullsnotdistinct': True,

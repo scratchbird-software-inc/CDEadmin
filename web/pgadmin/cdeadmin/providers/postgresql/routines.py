@@ -17,7 +17,7 @@ codes (v/s/i, u/r/s) or as words. Field ids follow the inherited dialog
 (``function.ui.js``).
 
 The alter dialog's initial values come from ``pg_get_functiondef`` read
-back through PostgreSQL's own parser (pglast), so arguments, options and
+back through PostgreSQL's own parser (sql_tree.py), so arguments, options and
 body are exact. Argument types are admitted the same way.
 """
 import re
@@ -47,8 +47,8 @@ def _blank(value):
 # -- facts: the routine's definition read back through the parser ------------
 
 def _render(node):
-    from pglast.stream import RawStream
-    return RawStream()(node)
+    from .sql_tree import write
+    return write(node)
 
 
 def privileges(native):
@@ -92,11 +92,11 @@ def facts(native):
     if not isinstance(definition, str) or not definition.strip():
         return result
     try:
-        from pglast import parse_sql
+        from .sql_tree import parse_sql
         statement = parse_sql(definition)[0].stmt
         table = []
         for item in statement.parameters or []:
-            mode = getattr(item.mode, 'value', item.mode) or 'i'
+            mode = chr(item.mode)                                # the letter that pg_proc uses
             entry = {'argmode': _MODE_NAMES.get(mode, 'IN'),
                      'argname': item.name,
                      'argtype': _render(item.argType),
@@ -122,7 +122,9 @@ def facts(native):
                         items[0].sval, items[1].sval)
                     result['prosrc'] = None
             elif option.defname == 'support':
-                result['prosupportfunc'] = _render(arg)
+                result['prosupportfunc'] = '.'.join(
+                    _identifier(item.sval, 'support function')
+                    for item in arg)
             elif option.defname == 'window':
                 result['proiswindow'] = True
             elif option.defname == 'set':

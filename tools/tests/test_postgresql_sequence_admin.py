@@ -49,7 +49,7 @@ def test_a_bound_beyond_the_exact_double_range_reaches_the_dialog_as_text():
 
 
 def test_create_compiles_every_clause_in_native_order():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_sequence('create', {
         'schema': 'Mixed schema', 'name': 'é seq', 'seqowner': 'app_owner',
         'comment': "it's", 'increment': 2, 'start': 10, 'minimum': 1,
@@ -147,7 +147,7 @@ def test_drop_needs_the_typed_name():
 def test_refusals(operation, draft, message):
     if message is None:
         # A hostile name is quoted, never parsed as structure.
-        from pglast import parse_sql
+        from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
         text = compile_sequence(operation, draft)['statement']
         assert len(parse_sql(text)) == 1 and '"n; DROP TABLE t"' in text
         return

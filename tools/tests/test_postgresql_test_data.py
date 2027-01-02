@@ -25,7 +25,7 @@ def test_exact_literals_seed_and_generated_parent_order():
     result = generate(model(), request)
     assert result == generate(model(), deepcopy(request))
     assert result['executed'] is False and result['rows'] == 4
-    from pglast import parse_sql, ast
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import ast, parse_sql
     statements = parse_sql(result['source'])
     assert len(statements) == 2 and all(isinstance(item.stmt, ast.InsertStmt) for item in statements)
     assert statements[0].stmt.relation.relname == 'parent'
@@ -75,7 +75,7 @@ def test_returned_identity_is_native_value_not_predicted_sequence():
     request['tables'].insert(0, {'table': 'child', 'count': 3, 'columns': {
         'id': {'kind': 'returned', 'table': 'parent', 'column': 'native_id'}}})
     result = generate(model(), request)
-    from pglast import parse_sql, ast
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import ast, parse_sql
     statements = parse_sql(result['source'])
     assert len(statements) == 1 and isinstance(statements[0].stmt, ast.SelectStmt)
     assert len(statements[0].stmt.withClause.ctes) == 5
@@ -98,7 +98,7 @@ def test_existing_samples_share_order_and_keep_native_column_values():
     request = recipe({name: {'kind': 'existing', 'table': 'child', 'column': name, 'order_by': ['id']}
                       for name in ('id', 'value')})
     result = generate(model(), request)
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     assert len(parse_sql(result['source'])[0].stmt.withClause.ctes) == 3
     assert result['source'].count('AS MATERIALIZED') == 1
     assert 'ORDER BY "id" LIMIT 200' in result['source']

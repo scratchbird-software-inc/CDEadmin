@@ -39,10 +39,14 @@ COPY tools/dependency_patches/ /cdeadmin/tools/dependency_patches/
 COPY tools/development/docker/prepare_ddn.py /cdeadmin/tools/development/docker/prepare_ddn.py
 COPY tools/development/drawing_kernel.py /cdeadmin/tools/development/drawing_kernel.py
 COPY tools/native/drawing_kernel/ /cdeadmin/tools/native/drawing_kernel/
+COPY tools/development/postgresql_parser.py /cdeadmin/tools/development/postgresql_parser.py
+COPY tools/native/postgresql_parser/ /cdeadmin/tools/native/postgresql_parser/
 # Create the CDEadmin build directory and copy the source into it.
 COPY web /cdeadmin/web
 # The compiled part of the diagram drawing; it needs libstdc++ in the final image.
 RUN python3 /cdeadmin/tools/development/drawing_kernel.py /tmp/drawing
+# The library that reads PostgreSQL's SQL.
+RUN python3 /cdeadmin/tools/development/postgresql_parser.py /tmp/postgresql-parser
 WORKDIR /cdeadmin/web
 
 # Build the JS vendor code in the app-builder, and then remove the vendor source.
@@ -87,12 +91,8 @@ RUN apk add --no-cache \
         libjpeg-turbo-dev \
         libpng-dev
 COPY requirements.txt /
-COPY tools/cdeadmin_build_postgresql_parser.py tools/install_postgresql_parser.py /build/postgresql-parser/tools/
-COPY tools/driver_patches/pglast-8.5-native-options.patch /build/postgresql-parser/tools/driver_patches/
 RUN python3 -m venv --system-site-packages --without-pip /venv && \
     /venv/bin/python3 -m pip install --no-cache-dir -r requirements.txt && \
-    /venv/bin/python3 -B /build/postgresql-parser/tools/install_postgresql_parser.py --output /tmp/postgresql-parser && \
-    rm -rf /tmp/postgresql-parser /tmp/postgresql-parser-downloads /build/postgresql-parser && \
     apk del --no-cache build-deps
 
 #########################################################################

@@ -76,7 +76,7 @@ def test_rule_and_event_trigger_facts():
 
 
 def test_trigger_create_with_every_clause():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_kind('trigger', 'create', {
         'name': 'trg one', 'schema': 'Sch ema', 'table': 'orders',
         'fires': 'before', 'evnt_insert': True, 'evnt_update': True,

@@ -70,7 +70,7 @@ def test_type_facts_order_enum_values_and_skip_dropped_attributes():
 
 
 def test_domain_create_with_every_clause():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_kind('domain', 'create', {
         'name': 'pos code', 'basensp': 'Mixed schema',
         'basetype': 'character varying(10)', 'collname': '"C"',
@@ -130,7 +130,7 @@ def test_domain_drop_needs_the_typed_name():
 
 
 def test_type_create_for_each_kind():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     enum = compile_kind('type', 'create', {
         'name': 'mood', 'schema': 'service', 'typtype': 'e',
         'enum': [{'label': 'sad'}, {'label': "it's"}],

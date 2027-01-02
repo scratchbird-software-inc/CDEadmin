@@ -40,6 +40,12 @@ for case in json.load(open(sys.argv[1], encoding='utf-8')):
     read, wrong = read + 1, wrong + (not good)
 print(read, 'files,', wrong, 'wrong')
 '''
+SQL = '''from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql, write
+from pgadmin.cdeadmin.providers.postgresql.language import analyze
+import sys
+text = "SELECT a + 1 AS b FROM t WHERE (x AND y) IS NULL"
+print(write(parse_sql(text)[0]) == text and analyze("SELCT 1", standard_strings="on")["grammar_valid"] is False and "pglast" not in sys.modules)
+'''
 problems = []
 
 
@@ -125,6 +131,9 @@ def main():
     script.write_text(READ)
     out = subprocess.run([str(program), '-I', '-B', str(script), str(cases)], env={'HOME': str(work / 'home'), 'PATH': '/nowhere', 'TMPDIR': str(work / 'home/tmp')}, capture_output=True, text=True, timeout=120)
     say(out.stdout.strip().endswith('0 wrong'), 'reads catalogs and designs and combines edits, without Node: %s' % (out.stdout + out.stderr).strip()[-300:])
+
+    out = subprocess.run([str(program), '-I', '-B', '-c', SQL], env={'HOME': str(work / 'home'), 'PATH': '/nowhere'}, capture_output=True, text=True, timeout=60)
+    say(out.stdout.strip() == 'True', "reads and writes PostgreSQL's SQL %s" % (out.stdout + out.stderr).strip()[-300:])
 
     for turn in ('first', 'second'):
         process, address, seconds = start(program, work / 'home', trace if turn == 'first' and shutil.which('strace') else None)

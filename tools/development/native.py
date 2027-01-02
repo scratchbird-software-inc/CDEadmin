@@ -323,35 +323,16 @@ def stage(name, evidence):
             raise RuntimeError('Expected one patched native MySQL connector wheel')
         command([PYTHON, '-m', 'pip', 'install', '--no-deps', '--force-reinstall', mysql_wheels[0]],
                 env=env, log=evidence / 'mysql-python-install.log')
-        parser_build = Path(tempfile.mkdtemp(prefix='pglast-parent-', dir=evidence)) / 'build'
-        command([PYTHON, '-m', 'tools.cdeadmin_build_postgresql_parser',
-                 '--archive', download('pglast'), '--library-archive', download('libpg-query'),
-                 '--output', parser_build], env=env,
-                log=evidence / 'pglast-build.log')
-        parser_wheels = list((parser_build / 'wheels').glob('*.whl'))
-        if len(parser_wheels) != 1:
-            raise RuntimeError('Expected one PostgreSQL parser with native context options')
-        command([PYTHON, '-m', 'pip', 'install', '--no-deps', '--force-reinstall', parser_wheels[0]], env=env,
-                log=evidence / 'pglast-install.log')
+        command([PYTHON, ROOT / 'tools/development/postgresql_parser.py', evidence / 'build'], env=env, log=evidence / 'postgresql-parser.log')
         install_scratchbird_driver(env, evidence)
         command([PYTHON, '-m', 'pip', 'check'], env=env,
                 log=evidence / 'pip-check.log')
         command([PYTHON, '-m', 'pip', 'freeze', '--all'], env=env,
                 log=evidence / 'packages.log')
     elif name == 'postgresql-parser':
-        # Targeted native repair gate, independent of the full application
-        # dependency installation and network server fixtures.
-        ddn(evidence)
-        from native_assets import msvc, download
-        env = msvc(env)
-        directory = evidence / 'owned-postgresql-parser-env'
-        command([sys.executable, '-m', 'venv', directory], env=env,
-                log=evidence / 'postgresql-parser-env.log')
-        interpreter = directory / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
-        command([interpreter, '-m', 'tools.cdeadmin_build_postgresql_parser',
-                 '--archive', download('pglast'), '--library-archive', download('libpg-query'),
-                 '--output', evidence / 'postgresql-parser', '--qualify'], env=env,
-                log=evidence / 'postgresql-parser.log')
+        # The library alone, without the packages of the whole program. The script reads statements with it before it says that all is well.
+        from native_assets import msvc
+        command([sys.executable, ROOT / 'tools/development/postgresql_parser.py', evidence / 'build'], env=msvc(env), log=evidence / 'postgresql-parser.log')
     elif name == 'host-contracts':
         ddn(evidence)
         directory = evidence / 'owned-host-contract-env'
@@ -371,6 +352,7 @@ def stage(name, evidence):
     elif name in {'frontend', 'frontend-install'}:
         ddn(evidence)
         command([sys.executable, ROOT / 'tools/development/drawing_kernel.py', evidence / 'build'], log=evidence / 'drawing-kernel.log')
+        command([sys.executable, ROOT / 'tools/development/postgresql_parser.py', evidence / 'build'], env=env, log=evidence / 'postgresql-parser.log')
         command(['corepack', 'yarn', 'install', '--immutable'],
                 cwd=ROOT / 'web', env=env, log=evidence / 'yarn-install.log')
         if name == 'frontend-install':

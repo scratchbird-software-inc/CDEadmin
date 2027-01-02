@@ -62,7 +62,7 @@ def test_query_is_one_select_by_the_parser():
 
 
 def test_view_create_with_options_owner_and_comment():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_kind('view', 'create', {
         'name': 'mine', 'schema': 'Mixed schema',
         'definition': 'SELECT id FROM t WHERE owner = CURRENT_USER;',

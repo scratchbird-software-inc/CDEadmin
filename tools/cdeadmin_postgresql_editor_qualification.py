@@ -6,11 +6,9 @@ import uuid
 def qualify(provider, session, raw, route, password, receipt, evidence, *, owner_id):
     import psycopg
     from psycopg import sql
-    from pglast import parser
     from pgadmin.cdeadmin.providers.postgresql.data_capture import capture
     from pgadmin.cdeadmin.workspace.native_data_import import preview, apply, NativeDataApplications
     from pgadmin.cdeadmin.workspace.mysql_data_import import read
-    assert parser.CDEADMIN_PARSE_OPTIONS_REVISION == 2
     name = 'scratchrobin_editor_' + uuid.uuid4().hex
     database_oid = raw.execute('SELECT oid FROM pg_catalog.pg_database WHERE datname=current_database()').fetchone()[0]
     state = provider._sessions[session['session_id']]

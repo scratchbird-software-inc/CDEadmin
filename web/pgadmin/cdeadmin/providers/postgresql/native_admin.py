@@ -167,8 +167,7 @@ def _type_reference(value, label):
     statement = 'SELECT CAST(NULL AS ' + value + ')'
     if analyze(statement, standard_strings='on')['grammar_valid'] is not True:
         raise PostgreSQLNativeAdminError(f'{label} is not an admitted native type')
-    from pglast import parse_sql, ast
-    from pglast.stream import RawStream
+    from .sql_tree import ast, parse_sql, write
     parsed = parse_sql(statement)
     node = parsed[0].stmt if len(parsed) == 1 else None
     excluded = ('fromClause', 'whereClause', 'groupClause', 'havingClause', 'windowClause',
@@ -181,7 +180,7 @@ def _type_reference(value, label):
     cast = node.targetList[0].val
     if not isinstance(cast, ast.TypeCast) or not isinstance(cast.arg, ast.A_Const) or not cast.arg.isnull:
         raise PostgreSQLNativeAdminError(f'{label} must contain only a native type')
-    return RawStream()(cast.typeName)
+    return write(cast.typeName)
 
 
 def _native_target(request):
@@ -703,8 +702,7 @@ def _aggregate_family_alter(identity, draft):
 
 
 def _aggregate_admin(operation, native, draft):
-    from pglast import parse_sql, ast
-    from pglast.stream import RawStream
+    from .sql_tree import ast, parse_sql, write
     source = draft if operation == 'create' else native
     schema, name = _native_identity(native, draft, creating=operation == 'create')
     qualified = _qualified(schema, name)
@@ -742,7 +740,7 @@ def _aggregate_admin(operation, native, draft):
                 raise ValueError()
         except Exception:
             raise PostgreSQLNativeAdminError('Native aggregate signature is invalid') from None
-        identity = RawStream()(node).removeprefix('DROP AGGREGATE ')
+        identity = write(node).removeprefix('DROP AGGREGATE ')
         if operation == 'inspect':
             oid = native.get('oid')
             if type(oid) is not int or not 0 < oid <= 4294967295:

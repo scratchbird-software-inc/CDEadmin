@@ -320,7 +320,7 @@ def _merge_drafts(old, row, native, drafts, current):
 
 def _checked(statement, expected):
     from ..providers.postgresql.language import analyze
-    from pglast import parse_sql
+    from ..providers.postgresql.sql_tree import parse_sql
     parsed = parse_sql(statement)
     if (analyze(statement, standard_strings='on')['grammar_valid'] is not True or
             len(parsed) != 1 or not isinstance(parsed[0].stmt, expected)):
@@ -363,7 +363,7 @@ def _key(kind, name, definition, names, owner_columns):
 def _add_statement(owner, kind, name, definition, extra_columns=()):
     from ..providers.postgresql.native_admin import _identifier
     from .postgresql_creation import index_definition, key_definition
-    from pglast import ast
+    from ..providers.postgresql.sql_tree import ast
     native = owner['native']
     names = set(_columns(native).values()) | set(extra_columns)
     if kind == 'index':
@@ -457,18 +457,16 @@ def _json_safe(value):
 def _canonical_expression(text):
     """Parsed expression text with the redundant string-literal casts PostgreSQL adds
     (''::text) removed, so a stored CHECK or index predicate compares with what was drafted."""
-    from pglast import parse_sql, ast
-    from pglast.visitors import Visitor
-    from pglast.stream import RawStream
-
-    class Strip(Visitor):
-        def visit_TypeCast(self, ancestors, node):
-            if isinstance(node.arg, ast.A_Const) and isinstance(node.arg.val, ast.String):
-                return node.arg
-
+    from ..providers.postgresql.sql_tree import ast, parse_sql, without, write
     from .postgresql_creation import expression
+
+    def literal(node):
+        if isinstance(node, ast.TypeCast) and isinstance(node.arg, ast.A_Const) and isinstance(node.arg.val, ast.String):
+            return node.arg
+        return None
+
     tree = parse_sql('SELECT (' + expression(text) + ')')
-    return RawStream()(Strip()(tree)[0].stmt.targetList[0].val)
+    return write(without(tree[0].stmt.targetList[0].val, literal))
 
 
 def _normalized(definition):
@@ -519,7 +517,7 @@ def plan_row(identity, before, after, live, current):
     if before['kind'] == 'index' and constraint_backed_index(live, current['rows']):
         raise ValueError('This index implements a constraint; edit the constraint instead')
     from ..providers.postgresql.native_admin import _identifier
-    from pglast import ast
+    from ..providers.postgresql.sql_tree import ast
     found = extract(live, current['rows'])
     baseline_found = extract(before, current['rows'])
     if found is None or baseline_found is None:

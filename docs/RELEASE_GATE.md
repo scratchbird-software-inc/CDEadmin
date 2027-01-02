@@ -101,7 +101,7 @@ Database drivers by others are outside Studio's code. Studio uses a driver witho
 |---|---|---|---|
 | `mysql-connector-python` | GPL 2 with an exception for open-source programs | MySQL connections | **Changed today** by `tools/driver_patches` (query attributes, metadata before execution). One driver of our own replaces both. |
 | `mariadb` | LGPL | MariaDB connections | **Changed today** by `tools/driver_patches` (exact dates and times, errors while fetching). One driver of our own replaces both. |
-| `pglast` | GPL 3 or later | The PostgreSQL provider's own modules import it to read SQL | Not a driver, so the rule does not cover it. Our patch changes only how it is built. Our own wrapper around `libpg_query` (BSD licence) replaces it. |
+| `pglast` | GPL 3 or later | The PostgreSQL provider's own modules import it to read SQL | Not a driver, so the rule does not cover it. Replaced on 2 January 2027 by our own layer over `libpg_query` (BSD licence). |
 | `libgravatar` | GPL 3 | One function of the old pgAdmin browser, for the picture beside a user's name | Removed on 1 January 2027, with the picture and its setting. |
 
 These are four conditions of the release gate for Alpha 0.4:
@@ -110,7 +110,7 @@ These are four conditions of the release gate for Alpha 0.4:
 |---|---|---|
 | 16 | Studio's own notation tools | Done on 2 January 2027. Studio's own code reads stored catalogs and data back (NT-CON-8), combines two versions (NT-CON-9) and checks catalogs and data (NT-VER-5). `tools/packaging/check_program.py` looks for the JavaScript tools in every build. The rest of the notation tools stays in gate 3. |
 | 17 | A driver of our own for MySQL and MariaDB | One driver, written from scratch from the published protocol, passes the tests that the changed drivers pass now, and `tools/driver_patches` no longer changes a driver. |
-| 18 | Reading PostgreSQL's SQL without `pglast` | Our own wrapper passes the same PostgreSQL tests, and `pglast` is no longer in `requirements.txt`. |
+| 18 | Reading PostgreSQL's SQL without `pglast` | Done on 2 January 2027. `sql_tree.py` in the PostgreSQL provider reads and writes SQL with `libpg_query`, built by `tools/development/postgresql_parser.py`. `tools/tests/test_postgresql_sql_tree.py` keeps `pglast` out. |
 | 19 | No picture from another website | Done on 1 January 2027. `tools/tests/test_no_outside_picture.py` keeps it out. |
 
 The stand-alone program holds only the packages in `tools/packaging/packages.json`, each with its licence and what it is for. Its build stops when another one slips in, when one is missing or when one is under the GPL, and it copies the licence text of each package into the program.

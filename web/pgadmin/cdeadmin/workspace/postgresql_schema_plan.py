@@ -94,7 +94,7 @@ def _validate_comment(statement):
     from ..providers.postgresql.language import analyze
     if analyze(statement, standard_strings='on')['grammar_valid'] is not True:
         raise ValueError('Qualified PostgreSQL grammar checking is unavailable or rejected this identity')
-    from pglast import parse_sql, ast
+    from ..providers.postgresql.sql_tree import ast, parse_sql
     parsed = parse_sql(statement)
     if len(parsed) != 1 or not isinstance(parsed[0].stmt, ast.CommentStmt):
         raise ValueError('Native comment statement did not pass grammar validation')
@@ -104,7 +104,7 @@ def _rename_relation(identity, before, after, live, current):
     """Only explicit native relname edits carry rename intent."""
     from ..providers.postgresql.native_admin import _identifier
     from ..providers.postgresql.language import analyze
-    from pglast import parse_sql, ast
+    from ..providers.postgresql.sql_tree import ast, parse_sql
     original, wanted = before['native'], after['native']
     old_name = original.get('catalog_row', {}).get('relname')
     new_name = wanted.get('catalog_row', {}).get('relname')
@@ -181,7 +181,7 @@ def _drop_relation(identity, before, after, live, baseline, current):
         raise ValueError('Relation changed independently since the deletion baseline')
     from ..providers.postgresql.native_admin import _identifier
     from ..providers.postgresql.language import analyze
-    from pglast import parse_sql, ast
+    from ..providers.postgresql.sql_tree import ast, parse_sql
     if owned:
         owner = _owned_table(live, current)
         definition = TABLE_OWNED[before['kind']]
@@ -212,7 +212,7 @@ def _rename_table_owned(identity, before, after, live, current):
         return None
     from ..providers.postgresql.native_admin import _identifier
     from ..providers.postgresql.language import analyze
-    from pglast import parse_sql, ast
+    from ..providers.postgresql.sql_tree import ast, parse_sql
     for name in (old_name, new_name):
         if not isinstance(name, str) or not name or '\x00' in name or len(name.encode('utf8')) > 63:
             raise ValueError('Table-owned name must fit the native 63-byte identifier limit')
@@ -292,7 +292,7 @@ def _table_owned_enabled(identity, before, after, live, current):
         raise ValueError('Native activation state was independently changed')
     from ..providers.postgresql.native_admin import _identifier
     from ..providers.postgresql.language import analyze
-    from pglast import parse_sql, ast
+    from ..providers.postgresql.sql_tree import ast, parse_sql
     statement = ('ALTER TABLE ONLY ' + _identifier(owner['native']['schema'], 'schema') + '.' +
         _identifier(owner['native']['catalog_row']['relname'], 'table') + ' ' +
         clauses[new] + ' ' + keyword + ' ' +
@@ -342,7 +342,7 @@ def _row_security(identity, before, after, live):
         raise ValueError('Native table changed since row-security baseline')
     from ..providers.postgresql.native_admin import _identifier
     from ..providers.postgresql.language import analyze
-    from pglast import parse_sql, ast
+    from ..providers.postgresql.sql_tree import ast, parse_sql
     prefix = 'ALTER TABLE ONLY ' + _identifier(native['schema'], 'schema') + '.' + _identifier(facts['relname'], 'table')
     operations, converged = [], 0
     for flag in changed:
@@ -436,7 +436,7 @@ def _drop_column(identity, before, live, old, wanted, current, attributes):
         raise ValueError('Column changed independently since the removal baseline')
     statement = 'ALTER TABLE ONLY ' + native['sql_identity'] + ' DROP COLUMN ' + quoted + ' RESTRICT'
     from ..providers.postgresql.language import analyze
-    from pglast import parse_sql, ast
+    from ..providers.postgresql.sql_tree import ast, parse_sql
     parsed = parse_sql(statement)
     if (analyze(statement, standard_strings='on')['grammar_valid'] is not True or
             len(parsed) != 1 or not isinstance(parsed[0].stmt, ast.AlterTableStmt)):
@@ -513,7 +513,7 @@ def _column_comments(identity, before, after, live):
                     raise ValueError('Rename destination is already a live column')
                 from ..providers.postgresql.native_admin import _identifier
                 from ..providers.postgresql.language import analyze
-                from pglast import parse_sql, ast
+                from ..providers.postgresql.sql_tree import ast, parse_sql
                 statement = ('ALTER TABLE ONLY ' + parent + ' RENAME COLUMN ' +
                              _identifier(live_name, 'column') + ' TO ' + _identifier(new_name, 'column'))
                 if analyze(statement, standard_strings='on')['grammar_valid'] is not True:
@@ -546,7 +546,7 @@ def _column_comments(identity, before, after, live):
                 statement = ('ALTER TABLE ONLY ' + parent + ' ALTER COLUMN ' +
                     _identifier(effective_name, 'column') + ' TYPE ' + _type_reference(values[1], 'column type'))
                 from ..providers.postgresql.language import analyze
-                from pglast import parse_sql, ast
+                from ..providers.postgresql.sql_tree import ast, parse_sql
                 if analyze(statement, standard_strings='on')['grammar_valid'] is not True:
                     raise ValueError('Generated column type statement failed native grammar validation')
                 parsed = parse_sql(statement)
@@ -573,7 +573,7 @@ def _column_comments(identity, before, after, live):
                 statement = 'ALTER TABLE ONLY ' + parent + ' ALTER COLUMN ' + _identifier(name, 'column')
                 statement += ' SET NOT NULL' if values[1] else ' DROP NOT NULL'
                 from ..providers.postgresql.language import analyze
-                from pglast import parse_sql, ast
+                from ..providers.postgresql.sql_tree import ast, parse_sql
                 if analyze(statement, standard_strings='on')['grammar_valid'] is not True:
                     raise ValueError('Generated nullability statement failed native grammar validation')
                 parsed = parse_sql(statement)
@@ -602,7 +602,7 @@ def _column_comments(identity, before, after, live):
             else:
                 from ..providers.postgresql.native_admin import _identifier
                 from ..providers.postgresql.language import analyze
-                from pglast import parse_sql, ast
+                from ..providers.postgresql.sql_tree import ast, parse_sql
                 statement = 'ALTER TABLE ONLY ' + parent + ' ALTER COLUMN ' + _identifier(effective_name, 'column')
                 statement += ' DROP DEFAULT' if values[1] is None else ' SET DEFAULT ' + expression(values[1])
                 if analyze(statement, standard_strings='on')['grammar_valid'] is not True:

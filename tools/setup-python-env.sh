@@ -23,3 +23,7 @@ else
   echo Installing requirements for executing and building only...
   pip install --force-reinstall --no-cache-dir wheel sphinx==7.4.7 sphinxcontrib-youtube -r requirements.txt || { echo 'ERROR: Failed to install Python requirements.' ; exit 1; }
 fi
+
+# The library that reads PostgreSQL's SQL; it is not a Python package, so pip does not bring it.
+echo Building the PostgreSQL SQL parser...
+python3 "$(dirname "$0")/development/postgresql_parser.py" "${TMPDIR:-/tmp}/studio-postgresql-parser" || { echo 'ERROR: Failed to build the PostgreSQL SQL parser.' ; exit 1; }

@@ -1,0 +1,65 @@
+--- a/pg_query.h
++++ b/pg_query.h
+@@ -171,6 +171,7 @@
+ PgQueryProtobufParseResult pg_query_parse_protobuf(const char* input);
+ PgQueryProtobufParseResult pg_query_parse_protobuf_opts(const char* input, int parser_options);
+ PgQueryPlpgsqlParseResult pg_query_parse_plpgsql(const char* input);
++PgQueryPlpgsqlParseResult pg_query_parse_plpgsql_opts(const char* input, int parser_options, int body_options);
+ 
+ PgQueryFingerprintResult pg_query_fingerprint(const char* input);
+ PgQueryFingerprintResult pg_query_fingerprint_opts(const char* input, int parser_options, int fingerprint_options);
+--- a/src/pg_query_parse_plpgsql.c
++++ b/src/pg_query_parse_plpgsql.c
+@@ -15,6 +15,7 @@
+ #include <nodes/parsenodes.h>
+ #include <nodes/nodeFuncs.h>
+ #include <parser/parse_type.h>
++#include <parser/parser.h>
+ #include <utils/builtins.h>
+ #include <utils/lsyscache.h>
+ #include <utils/syscache.h>
+@@ -603,7 +604,7 @@
+ 	return result;
+ }
+ 
+-PgQueryPlpgsqlParseResult pg_query_parse_plpgsql(const char* input)
++static PgQueryPlpgsqlParseResult pg_query_parse_plpgsql_inner(const char* input, int parser_options, int body_options)
+ {
+ 	MemoryContext ctx = NULL;
+ 	PgQueryPlpgsqlParseResult result = {0};
+@@ -613,7 +614,10 @@
+ 
+ 	ctx = pg_query_enter_memory_context();
+ 
+-	parse_result = pg_query_raw_parse(input, PG_QUERY_PARSE_DEFAULT);
++	parse_result = pg_query_raw_parse(input, parser_options);
++	standard_conforming_strings = !(body_options & PG_QUERY_DISABLE_STANDARD_CONFORMING_STRINGS);
++	backslash_quote = (body_options & PG_QUERY_DISABLE_BACKSLASH_QUOTE) ? BACKSLASH_QUOTE_OFF : BACKSLASH_QUOTE_SAFE_ENCODING;
++	escape_string_warning = !(body_options & PG_QUERY_DISABLE_ESCAPE_STRING_WARNING);
+ 	result.error = parse_result.error;
+ 	if (result.error != NULL) {
+ 		pg_query_exit_memory_context(ctx);
+@@ -682,6 +686,23 @@
+ 	return result;
+ }
+ 
++PgQueryPlpgsqlParseResult pg_query_parse_plpgsql_opts(const char* input, int parser_options, int body_options)
++{
++    bool previous_strings = standard_conforming_strings;
++    int previous_quote = backslash_quote;
++    bool previous_warning = escape_string_warning;
++    PgQueryPlpgsqlParseResult result = pg_query_parse_plpgsql_inner(input, parser_options, body_options);
++    standard_conforming_strings = previous_strings;
++    backslash_quote = previous_quote;
++    escape_string_warning = previous_warning;
++    return result;
++}
++
++PgQueryPlpgsqlParseResult pg_query_parse_plpgsql(const char* input)
++{
++    return pg_query_parse_plpgsql_opts(input, PG_QUERY_PARSE_DEFAULT, PG_QUERY_PARSE_DEFAULT);
++}
++
+ void pg_query_free_plpgsql_parse_result(PgQueryPlpgsqlParseResult result)
+ {
+ 	if (result.error) {

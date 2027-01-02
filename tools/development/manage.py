@@ -22,7 +22,7 @@ TEST_PYTEST = 'pytest==9.2.0'
 PYTHON_OPTIMIZATIONS = ('--enable-optimizations', '--with-lto')
 SQLITE_OPTIONS = ('ENABLE_SESSION', 'ENABLE_PREUPDATE_HOOK', 'ENABLE_CARRAY',
                   'ENABLE_DBPAGE_VTAB', 'ENABLE_DBSTAT_VTAB')
-ACTIONS = ('doctor', 'interpreter', 'python', 'configure', 'frontend', 'ddn', 'drawing', 'sqlite-config', 'clients',
+ACTIONS = ('doctor', 'interpreter', 'python', 'configure', 'frontend', 'ddn', 'drawing', 'sql-parser', 'sqlite-config', 'clients',
            'images', 'pull', 'create-db',
            'init', 'run', 'register', 'list', 'status', 'start', 'stop',
            'seed', 'verify', 'prepare')
@@ -152,6 +152,12 @@ def drawing():
     print(drawing_kernel.build(os.environ.get('SCRATCHROBIN_DRAWING_WORK', ROOT / '.devstate/build')))
 
 
+def sql_parser():
+    """Build the library that reads PostgreSQL's SQL. Studio cannot check or change PostgreSQL objects without it, so a failure stops the build."""
+    import postgresql_parser
+    print(postgresql_parser.check(postgresql_parser.build(os.environ.get('SCRATCHROBIN_DRAWING_WORK', ROOT / '.devstate/build'))))
+
+
 def interpreter():
     """Build CPython whose _sqlite3 links the tracked SQLite 3.53.0 library.
 
@@ -268,12 +274,16 @@ def main(argv=None):
         run([PYTHON, '-B', '-m', 'tools.cdeadmin_install_mysql_driver',
              '--receipt', ROOT / '.devstate/mysql-driver.json'])
         mariadb_driver()
+        sql_parser()
         run([PYTHON, '-m', 'pip', 'check'])
     elif args.action == 'drawing':
         drawing()
+    elif args.action == 'sql-parser':
+        sql_parser()
     elif args.action == 'frontend':
         ddn()
         drawing()
+        sql_parser()
         run(['corepack', 'yarn', 'install', '--immutable'], ROOT / 'web')
         # The bundle outgrew a 3072 MB heap (webpack ran out of memory,
         # 2026-11-05); 8192 MB builds it. CDEADMIN_NODE_HEAP_MB overrides,

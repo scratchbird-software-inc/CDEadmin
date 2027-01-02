@@ -2437,7 +2437,7 @@ class PostgreSQLProvider:
         return {'validation_authority': 'postgresql-offline-grammar',
                 'native_validation_available': True, 'nonexecuting': True,
                 'session_catalog': True,
-                'parser_binding': 'pglast 8.5; PostgreSQL 18.6; native options revision 2'}
+                'parser_binding': 'libpg_query; PostgreSQL 18.6'}
 
     @_session_serialized
     def validate_source_without_execution(self, request):

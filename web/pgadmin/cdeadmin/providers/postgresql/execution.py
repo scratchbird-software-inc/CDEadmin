@@ -185,7 +185,7 @@ def value(raw, encoding):
 def validate_plan(connection, source, bound):
     """Validate an explicit Explain request without executing its SQL."""
     import psycopg
-    from pglast import ast, parse_sql
+    from .sql_tree import ast, parse_sql
     from .language import analyze
     with psycopg.ClientCursor(connection) as cursor:
         adapted = cursor.mogrify(source, bound or None)

@@ -32,8 +32,7 @@ def parse_defaults(defaults_string):
         return
     if not isinstance(defaults_string, str) or len(defaults_string.encode('utf8')) > 1024 * 1024:
         raise ValueError('Native routine defaults exceed the completion limit')
-    from pglast import parse_sql, ast
-    from pglast.stream import RawStream
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import ast, parse_sql, write
     parsed = parse_sql('SELECT ' + defaults_string)
     if len(parsed) != 1 or not isinstance(parsed[0].stmt, ast.SelectStmt):
         raise ValueError('Invalid native routine defaults')
@@ -44,7 +43,7 @@ def parse_defaults(defaults_string):
     for target in statement.targetList or ():
         if target.name:
             raise ValueError('Invalid native routine default expression alias')
-        yield RawStream()(target.val)
+        yield write(target.val)
 
 
 class FunctionMetadata:

@@ -70,8 +70,7 @@ def bound(value):
     text = value.strip()
     if ';' in text or '--' in text or '/*' in text or '\x00' in text:
         _refuse('the partition bound contains unsafe syntax')
-    from pglast import ast, parse_sql
-    from pglast.parser import ParseError
+    from .sql_tree import ast, parse_sql, ParseError
     try:
         parsed = parse_sql(f'CREATE TABLE p_ PARTITION OF q_ {text}')
     except ParseError as exc:

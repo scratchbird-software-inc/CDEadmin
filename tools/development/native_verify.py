@@ -51,8 +51,8 @@ def child(name, evidence, port):
         import mariadb
         import _mysql_connector
         assert getattr(_mysql_connector, 'CDEADMIN_QUERY_ATTRIBUTES_ABI', None) == 1, 'Build the corrected native MySQL connector'
-        from pglast import parser
-        assert getattr(parser, 'CDEADMIN_PARSE_OPTIONS_REVISION', None) == 2, 'Build the native PostgreSQL parser options patch'
+        from pgadmin.cdeadmin.providers.postgresql.sql_tree import library
+        library()                                               # says what to build when the PostgreSQL parser is missing
         assert hasattr(mariadb._mariadb.cursor, 'cdeadmin_exact_temporals'), 'Stock MariaDB connector is insufficient'
         assert hasattr(mariadb._mariadb.cursor, 'cdeadmin_checked_fetch_errors'), 'Rebuild MariaDB connector native fetch error handling'
         from pgadmin.cdeadmin.providers.firebird.provider import (

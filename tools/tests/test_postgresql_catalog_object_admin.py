@@ -50,7 +50,7 @@ def test_facts_read_the_captured_rows():
 
 
 def test_cast_lifecycle():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_kind('cast', 'create', {
         'srctyp': 'text', 'trgtyp': 'integer', 'castmethod': 'function',
         'proname': 'service.to_int(text)', 'castcontext': 'assignment',

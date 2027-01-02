@@ -447,7 +447,7 @@ all four product requirements above.
    * - PostgreSQL
      - Broad native database/child and separate server capture, plus inherited
        native forms. Complete independent catalog reconciliation is still needed.
-     - Native catalog completion; pglast 8.5/PostgreSQL 18.6 SQL parser against
+     - Native catalog completion; PostgreSQL 18.6 SQL parser (libpg_query) against
        server 18.3. Quoted procedural bodies are not checked.
      - Open. History integration, typed SBN data import, durable application
        recipe revisions and physical/PITR/upgrade workflows need completion.
@@ -577,9 +577,8 @@ transformation, recovery, operations and platform requirements remain open.
   Catalog/privilege failures leave grammar unconfirmed. Firebird execution
   continues through its dedicated client-setting-aware script workflow.
 * PostgreSQL checks quoted SQL and PL/pgSQL bodies and observed string settings.
-  A reproducible pglast 8.5 patch exposes native parse options and separate
-  routine-body settings. Its exact library revision restores files omitted
-  from the upstream source archive after verifying every overlapping file.
+  A small change to libpg_query, built from one exact revision, gives routine
+  bodies string settings of their own.
   Native bootstrap and Docker builds install this parser. PostgreSQL 18.6
   parser identity and the 18.3 server profile remain separate recorded facts;
   other installed procedural languages are explicitly unconfirmed.
@@ -1097,9 +1096,9 @@ Windows qualification repairs
 
 Native Windows evidence identified a PostgreSQL parser build failure caused by
 including Python's CRT headers before PostgreSQL's internal Windows port
-headers. The pinned parser patch now forces the PostgreSQL/Python include order
-for the MSVC extension build. The native libpg_query library still uses its
-separate native build, and the SQL/PLpgSQL string-context patch remains required.
+headers. Since 2 January 2027 the parser is a plain C library that does not use Python's
+headers, so that conflict cannot occur. The change for SQL/PLpgSQL string settings
+remains required. The new Windows build has not been run yet.
 The ScratchBird client installation follows this parser build; no ScratchBird
 server or history tests are introduced by the repair.
 
@@ -1109,9 +1108,8 @@ integer range; treating them as numeric data made SBN imports reject otherwise
 valid native captures. Review and dispatch compare the exact textual identities.
 These repairs require a new native Windows receipt before platform completion
 can be asserted; Linux simulation and parser build evidence have narrower scope.
-The ``postgresql-parser`` native development stage builds and installs the
-patched wheel into owned environments, then checks direct AST structure access,
-Unicode and repeated SQL/PLpgSQL string-setting transitions. It runs through the
+The ``postgresql-parser`` native development stage builds the library and then
+checks direct access to the tree, writing SQL, Unicode and repeated SQL/PLpgSQL string-setting transitions. It runs through the
 existing GitHub workflow's targeted stage selection and does not qualify the
 full application environment or start any database server.
 

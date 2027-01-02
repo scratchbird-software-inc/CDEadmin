@@ -117,7 +117,7 @@ not replace each provider's live or platform qualification. Existing Python
    tests fail on any SQLite below 3.53 (they now skip with that reason).
    ``tools/development/test.sh`` runs pytest with the tracked SQLite library
    first on ``LD_LIBRARY_PATH`` and the pinned Firebird 5.0.4 runtime selected.
-   Versions that tests assert on: pglast 8.5, pypdf 6.20.1 (PDF renderer),
+   Versions that tests assert on: pypdf 6.20.1 (PDF renderer),
    duckdb 1.5.2 (its cp314 binary hash is part of the dialect proof), pytest
    9.2.0, firebird-driver 1.10.11 and sqlalchemy-firebird 2.2.*. The default
    configuration store needs the Firebird driver and a Firebird 5 embedded

@@ -10,6 +10,7 @@ web/**/tests/
 web/**/*.pyc
 # built inside the image: a library from this computer may not fit it
 web/pgadmin/cdeadmin/ddn_render/native
+web/pgadmin/cdeadmin/providers/postgresql/native
 web/**/__pycache__
 .DS_Store
 web/pgadmin/messages.pot

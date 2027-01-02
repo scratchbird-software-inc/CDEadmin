@@ -64,12 +64,12 @@ def test_native_argument_arrays_and_complex_defaults_are_not_split_as_csv():
     defaults = tuple(parse_defaults("ARRAY[1,2], jsonb_build_object('a',1,'b',2), 'literal,comma'::text"))
     assert len(defaults) == 3
     assert defaults[0] == 'ARRAY[1, 2]'
-    assert defaults[2] == "CAST('literal,comma' AS text)"
+    assert defaults[2] == "'literal,comma'::text"
 
 
 def test_schema_completion_quotes_explicit_names_and_search_path_entries():
     from pgadmin.utils.sqlautocomplete.autocomplete import SQLAutoComplete
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     completion = object.__new__(SQLAutoComplete)
     value = "native'\\scope"
     completion.search_path = [value, 'public']
@@ -126,7 +126,7 @@ def test_empty_script_bindings_reach_the_owned_script_service(parameters):
 
 def test_search_path_update_preserves_raw_names_and_schema_literals():
     import re
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     from pgadmin.utils.sqlautocomplete.autocomplete import SQLAutoComplete
     completion = object.__new__(SQLAutoComplete)
     completion.name_pattern = re.compile(r'^[a-z_][a-z_0-9]*$')

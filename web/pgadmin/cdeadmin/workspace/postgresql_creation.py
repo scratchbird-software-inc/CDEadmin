@@ -22,7 +22,7 @@ TABLE_DEFINITIONS = {
 
 
 def table_definition(kind, schema, name, draft):
-    from pglast import parse_sql, ast
+    from ..providers.postgresql.sql_tree import ast, parse_sql
     value = draft.get('definition')
     table = draft.get('table')
     _identifier(table, 'owning table')
@@ -43,8 +43,7 @@ def table_definition(kind, schema, name, draft):
 
 
 def named_definition(kind, schema, name, draft):
-    from pglast import parse_sql, ast
-    from pglast.enums import ObjectType
+    from ..providers.postgresql.sql_tree import ast, enums, parse_sql
     value = draft.get('definition')
     if not isinstance(value, str) or not value or '\x00' in value or len(value.encode()) > 1024 * 1024:
         raise ValueError('Native definition must be bounded SQL text')
@@ -58,7 +57,7 @@ def named_definition(kind, schema, name, draft):
                 raise ValueError()
             names = node.conversion_name
         else:
-            if (not isinstance(node, ast.DefineStmt) or node.kind != getattr(ObjectType, DEFINITION_KINDS[kind][0]) or
+            if (not isinstance(node, ast.DefineStmt) or node.kind != getattr(enums.ObjectType, DEFINITION_KINDS[kind][0]) or
                     node.replace or node.if_not_exists):
                 raise ValueError()
             names = node.defnames
@@ -70,7 +69,7 @@ def named_definition(kind, schema, name, draft):
 
 
 def partition_definition(kind, schema, name, draft):
-    from pglast import parse_sql, ast
+    from ..providers.postgresql.sql_tree import ast, parse_sql
     value = draft.get('definition')
     if (set(draft) - {'name', 'schema', 'depends_on', 'definition'} or
             not isinstance(value, str) or not value or '\x00' in value or len(value.encode()) > 1024 * 1024):
@@ -109,8 +108,7 @@ def expression(value):
     """Admit one expression and render its AST, never a query/statement tail."""
     if not isinstance(value, str) or not value or len(value.encode('utf8')) > 65536 or '\x00' in value:
         raise ValueError('Expression must be bounded native SQL text')
-    from pglast import parse_sql, ast
-    from pglast.stream import RawStream
+    from ..providers.postgresql.sql_tree import ast, parse_sql, write
     try:
         parsed = parse_sql('SELECT (' + value + ')')
         statement = parsed[0].stmt
@@ -121,7 +119,7 @@ def expression(value):
             raise ValueError()
         if len(statement.targetList) != 1 or statement.targetList[0].name:
             raise ValueError()
-        return RawStream()(statement.targetList[0].val)
+        return write(statement.targetList[0].val)
     except Exception:
         raise ValueError('Invalid native SQL expression') from None
 
@@ -129,13 +127,12 @@ def expression(value):
 def select_query(value):
     if not isinstance(value, str) or not value or len(value.encode('utf8')) > 1024 * 1024 or '\x00' in value:
         raise ValueError('View query must be bounded native SQL text')
-    from pglast import parse_sql, ast
-    from pglast.stream import RawStream
+    from ..providers.postgresql.sql_tree import ast, parse_sql, write
     try:
         parsed = parse_sql(value)
         if len(parsed) != 1 or not isinstance(parsed[0].stmt, ast.SelectStmt) or parsed[0].stmt.intoClause:
             raise ValueError()
-        return RawStream()(parsed[0].stmt)
+        return write(parsed[0].stmt)
     except Exception:
         raise ValueError('View query must be a single SELECT without INTO') from None
 
@@ -372,8 +369,7 @@ def key_definition(key, names):
 
 
 def routine_definition(kind, schema, name, draft):
-    from pglast import parse_sql, ast
-    from pglast.stream import RawStream
+    from ..providers.postgresql.sql_tree import ast, parse_sql, write
     definition = draft.get('definition')
     if (not isinstance(definition, str) or not definition.strip() or '\x00' in definition or
             len(definition.encode('utf8')) > 2 * 1024 * 1024):
@@ -398,7 +394,7 @@ def routine_definition(kind, schema, name, draft):
             if window != (kind == 'window-function'):
                 raise ValueError()
             parameters = node.parameters or ()
-        inputs = [RawStream()(parameter.argType) for parameter in parameters
+        inputs = [write(parameter.argType) for parameter in parameters
                   if parameter.mode.name not in {'FUNC_PARAM_OUT', 'FUNC_PARAM_TABLE'}]
         signature = _qualified(schema, name) + '(' + ', '.join(inputs) + ')'
         return definition, signature

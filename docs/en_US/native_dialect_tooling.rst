@@ -396,20 +396,18 @@ settings. Provider tooling metadata identifies these stronger adapters instead
 of describing them as the lexical fallback. A native preparation failure caused
 by catalog context or privileges is not reported as confirmed syntax success.
 
-PostgreSQL native bootstrap builds pglast 8.5 with parse-options revision 2.
-The build verifies both upstream archive hashes and the exact libpg_query
-submodule revision, then verifies overlapping source files before restoring
-headers/build files omitted from the upstream source archive. Routine-body
-settings are separate from outer SQL settings. Its PostgreSQL 18.6 parser and
-the target PostgreSQL 18.3 server remain distinct qualification identities.
-Native Windows/macOS setup and Docker builds use this dependency build.
-
-For an existing environment installed directly from requirements, run its Python
-with ``-B tools/install_postgresql_parser.py --output <fresh-external-directory>``.
-Use a fresh build directory outside the repository. The installer preserves
-source/build/install receipts there; it does not start a database server. A
-parser without the qualified options patch refuses nonstandard string-mode
-checking instead of assuming standard quoting.
+The parser is libpg_query, PostgreSQL 18.6's own parser as a library under the BSD
+3-Clause License. ``tools/development/postgresql_parser.py <build-directory>`` fetches
+one exact revision, verifies its hash, applies
+``tools/native/postgresql_parser/options.patch``, which gives routine bodies string
+settings separate from the outer SQL, and builds one library. It reads statements with
+the finished library before it reports success. ``providers/postgresql/sql_tree.py``
+turns the parser's answer into Python objects and writes SQL from them again. Linux,
+Windows, macOS and Docker builds run the same script, and ``dev.sh sql-parser`` runs it
+alone. The PostgreSQL 18.6 parser and the target PostgreSQL 18.3 server remain distinct
+qualification identities. Without the library the editor reports that the grammar is
+unavailable; it never takes that for a correct statement. This replaced the package
+pglast on 2 January 2027.
 
 The shared editor uses the selected engine's formatter, protects native tokens,
 and checks the formatted result before replacing source. Incremental diagnostics

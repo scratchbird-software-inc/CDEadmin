@@ -13,6 +13,12 @@ mkdir -p "${ROOT}/.devstate/application"
 # cannot hide the bundle built into this image. Never copy over JSX sources.
 cp -a "${ROOT}/frontend-generated/." "${WEB}/pgadmin/static/js/generated/"
 cp -a "${ROOT}/frontend-css/." "${WEB}/pgadmin/static/css/"
+# The same for the library that reads PostgreSQL's SQL, unless the source on the host has one for Linux.
+NATIVE="${WEB}/pgadmin/cdeadmin/providers/postgresql/native"
+if ! ls "${NATIVE}"/*.so > /dev/null 2>&1; then
+    mkdir -p "${NATIVE}"
+    cp -a "${ROOT}/postgresql-parser/." "${NATIVE}/"
+fi
 
 # Regenerate if missing or still using the old double-.. path (/.devstate/...).
 if [[ ! -f "${CONFIG}" ]] \

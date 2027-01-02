@@ -343,7 +343,7 @@ When onboarding a new database engine (or adding a new protocol profile) into Sc
 | SQLite | 3.53.0 (`tools/reference_engine_demos/runtime/sqlite-tracked/3.53.0`) | Reference profile; native helpers and headers are built against it. `conftest.py` selects them by `sqlite3.sqlite_version` |
 | Firebird runtime | 5.0.4 (`tools/development/firebird_runtime.py`) | Client library and embedded engine for the default configuration store and the Firebird tests |
 | firebird-driver / sqlalchemy-firebird | 1.10.11 / 2.2.* | Configuration store access |
-| pglast | 8.5 (native-options patch applied by the build) | PostgreSQL grammar tests |
+| libpg_query | PostgreSQL 18.6, one exact revision built by `dev.sh sql-parser` | Everything that reads PostgreSQL's SQL, and its tests |
 | pypdf | 6.20.1 (`web/regression/requirements.txt`) | PDF renderer tests |
 | duckdb | 1.5.2 | Dialect proof hashes are for this wheel |
 | mariadb / mysql-connector-python | 1.1.14 patched wheel / 26.7.0 rebuilt | Built by `dev.sh python`; stock wheels fail the connector checks |
@@ -406,10 +406,9 @@ What the script arranges, and why:
   directory (`$ORIGIN` lookup); `CDEADMIN_MYSQL_PARSER_LIBRARY` points at it.
 - **Firebird source.** The 5.0.4 source release is downloaded to `.devstate/live/fbsrc`
   for the inventory tests (`CDEADMIN_FIREBIRD_SOURCE_ROOT`).
-- **Patched pglast.** PostgreSQL parser-option tests need the patched build made by
-  `tools.cdeadmin_build_postgresql_parser` (output outside the repository), installed
-  into `.venv`. Check with `.venv/bin/python -c "import pglast; print(pglast.__file__)"`
-  after any `.venv` rebuild; the `dev.sh python` stage does not guarantee it.
+- **PostgreSQL's SQL parser.** `dev.sh python` and `dev.sh frontend` build it with CMake into
+  `web/pgadmin/cdeadmin/providers/postgresql/native/`, which Git ignores; `dev.sh sql-parser`
+  does only that. The first build fetches the source and takes a few minutes.
 
 Expected skips after a full live run (all deliberate): the SQLite STRICT case
 (applies only to SQLite older than 3.37), `CDEADMIN_DONOR_ROOT` (an opt-in audit of

@@ -531,15 +531,12 @@ separate admitted native review can generate or execute metadata changes.
 Non-executing SQL grammar and script framing
 ===========================================
 
-PostgreSQL source tools use the pinned pglast/libpg_query PostgreSQL 18 parser.
+PostgreSQL source tools use the pinned libpg_query PostgreSQL 18 parser.
 Report the embedded parser's exact revision separately from the connected server
 revision. Grammar acceptance is offline syntax evidence, not server permission,
 catalog resolution, execution success or validation of quoted procedural bodies.
 The supported server remains 18.3; the embedded parser is 18.6. Their patch
-versions are not interchangeable qualification claims. Older 8.1–8.4 wheels use
-18.4, so downgrading does not establish an 18.3 parser. Retain the qualified 8.5
-pin and its constraint-printer fixes; upstream release history is
-https://pglast.readthedocs.io/en/v8/changes.html . Reject NUL and oversized
+versions are not interchangeable qualification claims. Reject NUL and oversized
 sources, bound statement count, and retain Unicode character offsets.
 
 Read the selected session's actual standard_conforming_strings setting without
@@ -552,15 +549,9 @@ rolls back or reconnects a lost attachment. Missing/incompatible parser packages
 produce an unavailable validation result, not lexical success masquerading as
 grammar acceptance. Other PostgreSQL-wire engines retain their own adapters.
 
-Parser API reference: https://pglast.readthedocs.io/en/v8/parser.html.
-The new runtime dependency must be included by DEB/RPM packagers through the
-root requirements file; this record is not a claim that packagers were notified
-or that their packages have been qualified.
-The parser is available under the current Python 3.14-or-later product minimum.
-The earlier Python 3.9 fallback is no longer a supported runtime path.
-The dependency's GPL-3.0-or-later license and bundled PostgreSQL/libpg_query
-notices must accompany redistribution; the application's existing license text
-does not replace dependency notices.
+The parser is a library that every build of Studio makes from a pinned revision
+(``tools/development/postgresql_parser.py``); ``requirements.txt`` has no package for it.
+Its licences are in ``NOTICE`` and beside the built library, and go with every package.
 
 Retained monitoring observations
 ===============================
@@ -1321,7 +1312,7 @@ Evidence: PostgreSQL 18.3 ``doc/src/sgml/ref/explain.sgml`` SHA-256
 ``43bc7ee2b009e7d57455f56b5dd8a1e5ca27dec2c7cb6ba9dbb9e44382232a78``;
 native estimated/analyzed parameterized JSON-plan and transactional INSERT
 qualification is retained in ``shared-editor-native-plan.log`` in the owner's
-temporary evidence area. The qualified parser remains pglast 8.5 / PostgreSQL
+temporary evidence area. The parser qualified at that time was pglast 8.5 / PostgreSQL
 18.6 and does not imply a server revision change.
 Retained temporary replication-slot resources
 ---------------------------------------------

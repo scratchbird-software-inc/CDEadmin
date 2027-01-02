@@ -43,8 +43,7 @@ def query(value, label='definition'):
     value = value.strip().rstrip(';').strip()
     if ';' in value or '--' in value or '/*' in value or '\x00' in value:
         raise PostgreSQLNativeAdminError(f'{label} contains unsafe syntax')
-    from pglast import ast, parse_sql
-    from pglast.parser import ParseError
+    from .sql_tree import ast, parse_sql, ParseError
     try:
         statements = parse_sql(value)
     except ParseError as exc:

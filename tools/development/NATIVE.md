@@ -453,3 +453,14 @@ Linux, macOS, Windows and Docker package builds. It has no outside library.
 * The program works without it. The same search in Python gives the same routes, more slowly, and `STUDIO_DRAWING_KERNEL=off` chooses it.
 * The pip package does not hold the library, because that package is one file for every system. It uses the Python search.
 * Checked on Linux x86-64 only. The steps for Windows, macOS and Docker were written on 1 January 2027 and have not been run.
+
+## The library that reads PostgreSQL's SQL
+
+`tools/development/postgresql_parser.py <folder for the build files>` fetches one exact version of libpg_query (BSD-3-Clause), checks its hash, adds the small interface in
+`tools/native/postgresql_parser/`, compiles it with CMake and puts one library with its licences in `web/pgadmin/cdeadmin/providers/postgresql/native/`, which Git ignores.
+Then it reads a few statements with it. The `python` and `frontend` stages run it, and so do the package builds.
+
+* Studio cannot check or change PostgreSQL objects without it, so a package build stops when it fails.
+* The pip package, one file for every system, does not hold it. Who installs Studio that way runs the script once.
+* A new version: change the revision and the hash in the script, run it with `--schema` and run `tools/tests/test_postgresql_sql_tree.py`.
+* Checked on Linux x86-64 only. The steps for Windows, macOS and Docker were written on 2 January 2027 and have not been run.

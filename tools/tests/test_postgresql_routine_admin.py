@@ -45,6 +45,12 @@ def statements(kind, operation, draft, native=None):
         ';\n')
 
 
+def test_a_support_function_does_not_hide_the_definition():
+    from pgadmin.cdeadmin.providers.postgresql.routines import facts
+    found = facts({'name': 'f', 'schema': 's', 'definition': 'CREATE FUNCTION s.f(a int) RETURNS int LANGUAGE c SUPPORT s."Plan" AS $$lib$$, $$f$$'})
+    assert found['definition_parsed'] and found['prosupportfunc'] == '"s"."Plan"' and found['probin'] == 'lib'
+
+
 def test_facts_read_the_definition_back_through_the_parser():
     current = facts(FUNCTION)
     assert current['definition_parsed'] is True
@@ -73,7 +79,7 @@ def test_facts_read_the_definition_back_through_the_parser():
 
 
 def test_function_create_with_every_clause():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_kind('function', 'create', {
         'name': 'is big', 'pronamespace': 'Mixed schema',
         'arguments': [{'argmode': 'IN', 'argname': 'n', 'argtype': 'integer',

@@ -226,8 +226,8 @@ OS dynamic linker and signing invariants
      - ``0 MiB``
    * - ``pg-wire``
      - PostgreSQL, CockroachDB, YugabyteDB (YSQL), immudb, XTDB
-     - ``psycopg[c]==3.3.4`` (``libpq``), ``psycopg_pool``, patched
-       ``pglast==8.5`` (``libpg_query``), ``lz4``, family catalogs
+     - ``psycopg[c]==3.3.4`` (``libpq``), ``psycopg_pool``,
+       ``lz4``, family catalogs
      - ``~5.8 MiB``
    * - ``mysql-wire``
      - MySQL, TiDB, Vitess, Dolt

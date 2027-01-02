@@ -26,7 +26,7 @@ def request(operation, draft=None, oid='42'):
     ('export-server-file', {'server_file':"/owned/'output ü.bin", 'confirmation':"/owned/'output ü.bin"}),
 ])
 def test_exact_native_statement(operation, draft):
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     compiled = compile_native_admin(request(operation, draft))
     assert len(parse_sql(compiled['statement'])) == 1
     assert compiled['read_only'] is (operation in {'read', 'inspect'})
@@ -68,7 +68,7 @@ def test_native_forms_are_separate_from_preserved_surface_and_offer_all_operatio
 
 
 def test_server_file_literal_preserves_exact_whitespace_quotes_and_backslashes():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     filename = "  C:\\owned\\'file ü.bin  "
     compiled = compile_native_admin(request('import-server-file',{'server_file':filename}))
     call = parse_sql(compiled['statement'])[0].stmt.targetList[0].val

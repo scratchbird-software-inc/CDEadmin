@@ -244,6 +244,12 @@ REM Main build sequence Ends
     )
     RD /Q /S "%BUILDROOT%\drawing" 1> nul 2>&1
 
+    ECHO Building the library that reads PostgreSQL SQL...
+    "%BUILDROOT%\python\python.exe" "%WD%\tools\development\postgresql_parser.py" "%BUILDROOT%\postgresql-parser" || EXIT /B 1
+    ROBOCOPY /S "%WD%\web\pgadmin\cdeadmin\providers\postgresql\native" "%BUILDROOT%\web\pgadmin\cdeadmin\providers\postgresql\native" > nul
+    CALL :CHECK_ROBOCOPY_ERROR
+    RD /Q /S "%BUILDROOT%\postgresql-parser" 1> nul 2>&1
+
     ECHO Cleaning up unnecessary .pyc and .pyo files...
     FOR /R "%BUILDROOT%\web" %%f in (*.pyc *.pyo) do DEL /q "%%f" 1> nul 2>&1
     ECHO Removing tests, Python caches and node modules...

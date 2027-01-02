@@ -25,7 +25,7 @@ def test_sql_body_and_unicode_use_native_boundaries():
     assert 'BEGIN ATOMIC SELECT 1; END' in result['statements'][1]['source']
     for statement in result['statements']:
         assert source[statement['start']:statement['end']] == statement['source']
-    assert result['parser_version'] == 'pglast v8.5; PostgreSQL 18.6'
+    assert result['parser_version'] == 'libpg_query; PostgreSQL 18.6'
 
 
 def test_syntax_error_is_not_lexical_success():
@@ -61,9 +61,6 @@ def test_nonstandard_or_unknown_strings_not_assumed():
 
 
 def test_native_string_modes_and_function_overrides():
-    from pglast import parser
-    if getattr(parser, 'CDEADMIN_PARSE_OPTIONS_REVISION', None) != 2:
-        pytest.skip('Requires the pinned native parser options build')
     source = r"SELECT 'it\'s'; SELECT 'é'"
     assert analyze(source, standard_strings='on')['grammar_valid'] is False
     checked = analyze(source, standard_strings='off', script=True)
@@ -76,10 +73,7 @@ def test_native_string_modes_and_function_overrides():
 
 
 def test_native_parser_modes_do_not_bleed_between_threads():
-    from pglast import parser
     from concurrent.futures import ThreadPoolExecutor
-    if getattr(parser, 'CDEADMIN_PARSE_OPTIONS_REVISION', None) != 2:
-        pytest.skip('Requires the pinned native parser options build')
     def run(index):
         mode = 'on' if index % 2 else 'off'
         source = r"DO $$BEGIN PERFORM 'it\'s'; END$$"

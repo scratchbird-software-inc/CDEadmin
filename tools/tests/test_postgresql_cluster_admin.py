@@ -43,7 +43,7 @@ def test_facts_read_the_server_scope_rows():
 
 
 def test_role_create_with_every_clause_and_no_password():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_kind('role', 'create', {
         'rolname': 'app user', 'rolcanlogin': True, 'rolsuper': False,
         'rolcreatedb': True, 'rolinherit': False, 'rolconnlimit': 5,

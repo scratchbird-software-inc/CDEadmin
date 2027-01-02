@@ -23,7 +23,7 @@ def test_comment_plan_quotes_literals_and_preserves_live_other_fields():
     plan = build_plan(baseline, desired, live)
     assert plan['ready_for_review'] and not plan['application_supported']
     statement = plan['operations'][0]['statement']
-    from pglast import parse_sql, ast
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import ast, parse_sql
     parsed = parse_sql(statement)
     assert len(parsed) == 1 and isinstance(parsed[0].stmt, ast.CommentStmt)
     assert parsed[0].stmt.comment == desired['rows'][IDENTITY]['native']['comment']

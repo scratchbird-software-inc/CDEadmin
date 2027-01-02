@@ -30,7 +30,7 @@ def test_facts_read_the_captured_row():
 
 
 def test_create_with_every_clause():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_extension('create', {
         'name': 'pg_trgm', 'schema': 'Ext schema', 'version': '1.6',
         'cascade': True, 'comment': "it's"})['statement']
@@ -78,7 +78,7 @@ def test_create_refusals(draft, message):
 
 
 def test_hostile_name_is_quoted_not_parsed():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_extension('create', {'name': 'x; DROP TABLE t'})[
         'statement']
     assert len(parse_sql(text)) == 1 and '"x; DROP TABLE t"' in text

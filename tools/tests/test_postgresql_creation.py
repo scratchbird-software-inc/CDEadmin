@@ -509,7 +509,7 @@ def test_existing_table_owned_definition_is_guarded_and_names_are_table_scoped(k
 
 def test_index_parameters_preserve_native_structure_and_quote_values():
     from pgadmin.cdeadmin.workspace.postgresql_creation import index_definition
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     statement = index_definition('idx', 'scope', {'table': 't', 'method': 'brin',
         'keys': [{'column': 'x', 'opclass': {'schema': 'pg_catalog', 'name': 'int8_minmax_multi_ops'},
                   'opclass_parameters': {'values_per_range': 32}}],

@@ -15,7 +15,7 @@ def request(**draft):
 
 
 def test_operator_class_signatures_parse_as_one_native_statement():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     statement = compile_native_admin(request())['statement']
     assert 'FUNCTION 1 pg_catalog.btint4cmp (pg_catalog.int4, pg_catalog.int4)' in statement
     assert 'OPERATOR 1 pg_catalog.< (pg_catalog.int4, pg_catalog.int4) FOR SEARCH' in statement
@@ -23,7 +23,7 @@ def test_operator_class_signatures_parse_as_one_native_statement():
 
 
 def test_method_specific_members_can_omit_operators():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     assert len(parse_sql(compile_native_admin(request(operators=[]))['statement'])) == 1
     with pytest.raises(PostgreSQLNativeAdminError, match='at least one member'):
         compile_native_admin(request(operators=[], functions=[]))
@@ -80,7 +80,7 @@ def test_catalog_names_preserve_leading_trailing_and_only_whitespace():
         'to_sql': {'function': 'public.to_int', 'argument_types': ['pg_catalog.internal']}}, 'CreateTransformStmt'),
 ])
 def test_database_object_create_exact_native_ast(kind, draft, expected):
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     compiled = compile_native_admin({'resource_kind': kind, 'operation_id': 'create', 'draft': draft})
     parsed = parse_sql(compiled['statement'])
     assert len(parsed) == 1 and type(parsed[0].stmt).__name__ == expected
@@ -92,7 +92,7 @@ def test_database_object_create_exact_native_ast(kind, draft, expected):
     ('transform', {'data_type': '"Odd schema"."Odd type"', 'language': 'Odd language'}, '"Odd schema"."Odd type" / Odd language'),
 ])
 def test_database_object_drop_and_inspect_native_identity(kind, native, confirmation):
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     request = {'resource_kind': kind, 'target_resource': {'extensions': {'postgresql': {'native': native}}}}
     inspected = compile_native_admin({**request, 'operation_id': 'inspect'})
     assert inspected['read_only'] and len(parse_sql(inspected['statement'])) == 1
@@ -119,7 +119,7 @@ def test_transform_requires_direction_and_function_signature():
     {'action': 'drop_members', 'members': [{'kind': 'OPERATOR', 'number': 1, 'operand_types': ['pg_catalog.int4', 'pg_catalog.int4']}]},
 ])
 def test_operator_family_add_remove_preserves_native_member_identity(draft):
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     statement = compile_native_admin({'resource_kind': 'operator-family', 'operation_id': 'alter',
         'target_resource': {'extensions': {'postgresql': {'native': {'schema': 'public', 'name': 'family', 'index_method': 'btree'}}}},
         'draft': draft})['statement']
@@ -137,7 +137,7 @@ def test_operator_family_empty_change_is_refused():
 @pytest.mark.parametrize('value', ['double precision', 'character varying(32)', 'timestamp with time zone', 'numeric(12, 3)[]'])
 def test_native_multiword_type_references(value):
     from pgadmin.cdeadmin.providers.postgresql.native_admin import _type_reference
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     result = _type_reference(value, 'type')
     assert len(parse_sql('SELECT CAST(NULL AS ' + result + ')')) == 1
 
@@ -176,7 +176,7 @@ def operator_request(operation='create', **draft):
     ('inspect', {}, 'SelectStmt'),
 ])
 def test_operator_native_statements(operation, draft, kind):
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     compiled = compile_native_admin(operator_request(operation, **draft))
     parsed = parse_sql(compiled['statement'])
     assert len(parsed) == 1 and type(parsed[0].stmt).__name__ == kind
@@ -231,7 +231,7 @@ def aggregate_request(operation='create', *, arguments='integer', **draft):
     ('inspect', {}, 'SelectStmt'),
 ])
 def test_aggregate_native_signature_variants(arguments, operation, draft, kind):
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     parsed = parse_sql(compile_native_admin(aggregate_request(operation, arguments=arguments, **draft))['statement'])
     assert len(parsed) == 1 and type(parsed[0].stmt).__name__ == kind
 
@@ -243,7 +243,7 @@ def test_aggregate_native_signature_variants(arguments, operation, draft, kind):
     ('*', 'SFUNC=int8inc,STYPE=bigint'),
 ])
 def test_aggregate_create_complete_native_definition(signature, options):
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = 'CREATE AGGREGATE "Odd schema".sum(' + signature + ') (' + options + ')'
     result = compile_native_admin(aggregate_request(definition=text))
     assert result['statement'] == text and len(parse_sql(text)) == 1
@@ -287,9 +287,9 @@ def test_aggregate_uses_canonical_qualified_identity_and_validates_its_target():
 def test_aggregate_alter_accepts_the_family_editor_fields():
     """The routine editor sends the object's own fields, not an action word
     (G-5: Preview SQL on an aggregate said 'Alter action is required')."""
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     result = compile_native_admin(aggregate_request('alter', description="a 'note'"))
-    assert result['statement'] == 'COMMENT ON AGGREGATE "Odd schema".sum (integer) IS \'a \'\'note\'\'\''
+    assert result['statement'] == 'COMMENT ON AGGREGATE "Odd schema".sum(int) IS \'a \'\'note\'\'\''
     parse_sql(result['statement'])
     both = compile_native_admin(aggregate_request('alter', description=None, funcowner='New owner'))
     statements = both['statement'].split(';\n')

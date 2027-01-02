@@ -16,7 +16,7 @@ bash tools/development/verify_all.sh test report -- -k postgres   # a subset: ex
 | Where it comes from | `bash tools/development/dev.sh interpreter` builds `.native/python` from the 3.14.8 source, linked to the tracked SQLite 3.53.0; `dev.sh python` makes `.venv` from it |
 | Never use | the system `python3` (3.12 on this machine: it gives false failures) or another version |
 | Free-threaded build (`python3.14t`) | the owner's target, but not yet usable: see FT-1 and FT-2 in `docs/ALPHA400_FINDINGS.md`. This script runs the standard build until those are resolved |
-| `PYTHONPATH` | `web` only. Do not add `temp-workarea/pglast-pkg` or other side directories: `.venv` has its own `pglast` |
+| `PYTHONPATH` | `web` only. Do not add side directories |
 
 `verify_all.sh preflight` stops with an instruction if the interpreter is not exactly 3.14.8.
 

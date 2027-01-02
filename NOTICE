@@ -57,11 +57,17 @@ compare the two, and the stand-alone program leaves it out.
 PostgreSQL grammar dependency
 ============================
 
-The optional Python-3.10-or-later PostgreSQL grammar functionality uses pglast
-8.5 (https://github.com/lelit/pglast), licensed GPL-3.0-or-later. Its distribution
-includes libpg_query/PostgreSQL code and separate third-party notices. Preserve
-the dependency's license and bundled notices when packaging it; the application
-license does not replace those terms. No pglast source is vendored here.
+Studio reads PostgreSQL's SQL with libpg_query (https://github.com/pganalyze/libpg_query),
+Copyright (c) 2015, Lukas Fittl, and Copyright (c) 2016-2023, Duboce Labs, Inc.
+(pganalyze), under the BSD 3-Clause License. It holds the parser of PostgreSQL,
+Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group, and Portions
+Copyright (c) 1994, The Regents of the University of California (PostgreSQL License), and the libraries upb (BSD 3-Clause), xxHash (BSD 2-Clause) and
+utf8_range (MIT). Its source is not in this repository:
+tools/development/postgresql_parser.py fetches one exact version, adds a small
+interface of Studio's own and writes all these licences beside the finished library
+(LICENSES.txt), which goes with every build of the program. The list of nodes and
+fields in web/pgadmin/cdeadmin/providers/postgresql/sql_schema.json is made from the
+library's files.
 
 sqlalchemy-firebird notice
 ==========================

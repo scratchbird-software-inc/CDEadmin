@@ -10,7 +10,7 @@ Field ids follow the inherited dialog (``row_security_policy.ui.js``:
 name, event, using, withcheck, policyowner, type, description).
 
 Expressions are the user's SQL; they are admitted only when PostgreSQL's
-own parser (pglast) reads them as exactly one expression with no statement
+own parser (sql_tree.py) reads them as exactly one expression with no statement
 separator or comment, then placed verbatim inside parentheses.
 """
 from .native_admin import (
@@ -44,8 +44,7 @@ def expression(value, label):
                 f'{label} contains unsafe syntax')
     if depth:
         raise PostgreSQLNativeAdminError(f'{label} contains unsafe syntax')
-    from pglast import parse_sql
-    from pglast.parser import ParseError
+    from .sql_tree import parse_sql, ParseError
     try:
         statements = parse_sql(f'SELECT ({value})')
     except ParseError as exc:

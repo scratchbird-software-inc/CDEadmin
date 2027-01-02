@@ -257,7 +257,7 @@ Rules
    new OID, so a replaced baseline object is reported as converged only when the same
    table already holds the wanted object under the wanted name and definition.
 #. **No SQL from text.** Identifiers go through the engine's identifier quoting,
-   expressions and predicates are parsed by the native grammar (``pglast`` for
+   expressions and predicates are parsed by the native grammar (libpg_query for
    PostgreSQL, SQLite's own compiler for SQLite), and every statement is checked to
    be exactly one statement of the expected class before it enters a plan.
 

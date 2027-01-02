@@ -27,7 +27,7 @@ def test_facts_read_the_captured_row():
 
 
 def test_create_with_every_clause():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_schema('create', {
         'name': 'Mixed schema', 'namespaceowner': 'app_owner',
         'description': "it's",
@@ -99,7 +99,7 @@ def test_drop_needs_the_typed_name():
 ])
 def test_refusals_and_quoting(draft, message):
     if message is None:
-        from pglast import parse_sql
+        from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
         text = compile_schema('create', draft)['statement']
         assert len(parse_sql(text)) == 1 and 'AUTHORIZATION "a""b; DROP"' \
             in text

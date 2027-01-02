@@ -18,7 +18,6 @@
 # The free-threaded build (python3.14t) is the owner's target but is not yet usable: some dependencies
 # cannot be installed on it or turn the GIL back on when imported (docs/ALPHA400_FINDINGS.md, FT-1, FT-2).
 # This script therefore runs the standard build until that is resolved.
-# Never add temp-workarea/pglast-pkg or similar directories to PYTHONPATH: .venv has its own pglast.
 #
 # Evidence goes to temp-workarea/verify/<UTC time>/ and temp-workarea/verify/latest points at it:
 #   manifest.txt (revision, versions, image ids), pytest.xml, pytest.txt, skips.txt,

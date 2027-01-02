@@ -51,8 +51,8 @@ def _blank(value):
 
 
 def _render(node):
-    from pglast.stream import RawStream
-    return RawStream()(node)
+    from .sql_tree import write
+    return write(node)
 
 
 # -- facts --------------------------------------------------------------------
@@ -75,7 +75,7 @@ def trigger_facts(native):
     if not isinstance(definition, str) or not definition.strip():
         return result
     try:
-        from pglast import parse_sql
+        from .sql_tree import parse_sql
         statement = parse_sql(definition)[0].stmt
         result.update({
             'table': statement.relation.relname,
@@ -113,7 +113,7 @@ def rule_facts(native):
     if not isinstance(definition, str) or not definition.strip():
         return result
     try:
-        from pglast import parse_sql
+        from .sql_tree import parse_sql
         statement = parse_sql(definition)[0].stmt
         actions = [_render(item) for item in statement.actions or []]
         result.update({
@@ -420,8 +420,7 @@ def _commands(value):
         return 'NOTHING'
     if '--' in text or '/*' in text or '\x00' in text:
         raise PostgreSQLNativeAdminError('commands contain unsafe syntax')
-    from pglast import ast, parse_sql
-    from pglast.parser import ParseError
+    from .sql_tree import ast, parse_sql, ParseError
     try:
         statements = parse_sql(text)
     except ParseError as exc:

@@ -343,6 +343,8 @@ _complete_bundle() {
 
     # the compiled part of the diagram drawing; without it diagrams are drawn by the slower Python code
     python3 "${SOURCE_DIR}/tools/development/drawing_kernel.py" "${BUILD_ROOT}/drawing" || echo "WARNING: diagrams will be drawn by the slower Python code"
+    # the library that reads PostgreSQL's SQL; the PostgreSQL editors do not work without it
+    python3 "${SOURCE_DIR}/tools/development/postgresql_parser.py" "${BUILD_ROOT}/postgresql-parser" || exit 1
 
     # copy the web directory to the bundle as it is required by runtime
     cp -r "${SOURCE_DIR}/web" "${BUNDLE_DIR}/Contents/Resources/"

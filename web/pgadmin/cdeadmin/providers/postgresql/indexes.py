@@ -52,8 +52,8 @@ def _blank(value):
 
 
 def _render(node):
-    from pglast.stream import RawStream
-    return RawStream()(node)
+    from .sql_tree import write
+    return write(node)
 
 
 def _names(nodes):
@@ -79,7 +79,7 @@ def facts(native):
     if not isinstance(definition, str) or not definition.strip():
         return result
     try:
-        from pglast import parse_sql
+        from .sql_tree import parse_sql
         statement = parse_sql(definition)[0].stmt
         result.update({
             'table': statement.relation.relname,

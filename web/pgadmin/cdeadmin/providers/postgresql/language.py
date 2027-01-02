@@ -85,59 +85,26 @@ def analyze(source, *, script=False, standard_strings=None, backslash_quote=None
         issue('SESSION_MODE_REQUIRED',
               'Grammar checking requires the observed standard_conforming_strings setting.')
         return result
+    from . import sql_tree
     try:
-        import pglast
-        from pglast import parser
-    except ImportError:
-        issue('PARSER_UNAVAILABLE', 'The PostgreSQL grammar package is unavailable.')
+        sql_tree.library()
+    except sql_tree.ParserMissing:
+        issue('PARSER_UNAVAILABLE', 'The PostgreSQL grammar library is unavailable.')
         return result
-    version = parser.get_postgresql_version()
-    result['parser_version'] = f'pglast {pglast.__version__}; PostgreSQL ' + '.'.join(map(str, version))
-    if pglast.__version__ != 'v8.5' or version != (18, 6):
-        issue('PARSER_UNAVAILABLE', 'The installed PostgreSQL parser revision is not qualified.')
-        return result
-    patched = getattr(parser, 'CDEADMIN_PARSE_OPTIONS_REVISION', None) == 2
-    parser_options = 64 | (32 if standard_strings == 'off' else 0) | (16 if backslash_quote == 'off' else 0)
-    if not patched and (standard_strings == 'off' or backslash_quote == 'off'):
-        issue('PARSER_UNAVAILABLE', 'Build the pinned PostgreSQL parser with native context options.')
-        return result
+    result['parser_version'] = f'libpg_query; PostgreSQL {sql_tree.POSTGRESQL}'
+    parser_options = (sql_tree.NO_ESCAPE_WARNING | (sql_tree.PLAIN_STRINGS_OFF if standard_strings == 'off' else 0) |
+                      (sql_tree.NO_BACKSLASH_QUOTE if backslash_quote == 'off' else 0))
     result['syntax_settings'] = {'standard_conforming_strings': standard_strings,
                                  'backslash_quote': backslash_quote}
-    def parse_sql(text):
-        return parser.parse_sql_json(text, parser_options) if patched else parser.parse_sql_json(text)
     result['scope'] = result['parser_version'] + '. ' + result['scope']
     try:
-        tree = json.loads(parse_sql(source))
-        if standard_strings == 'on' and backslash_quote != 'off':
-            slices = parser.split(source, only_slices=True)
-        else:
-            # Native AST locations are UTF-8 byte offsets. The legacy splitter
-            # has no option argument and would incorrectly reparse in ON mode.
-            raw = source.encode('utf8')
-            slices = []
-            for statement in tree.get('stmts', []):
-                at = statement.get('stmt_location', 0)
-                length = statement.get('stmt_len', 0)
-                end = at + length if length else len(raw)
-                begin_text, text = raw[:at].decode('utf8'), raw[at:end].decode('utf8')
-                start = len(begin_text) + len(text) - len(text.lstrip())
-                slices.append(slice(start, len(begin_text) + len(text.rstrip())))
-    except parser.ParseError as exc:
+        tree = sql_tree.parse_json(source, parser_options)
+        slices = sql_tree.spans(source, tree)
+    except sql_tree.ParseError as exc:
         result['grammar_valid'] = False
-        # In pinned 8.5, cursorpos (already characters) is passed through
-        # Displacements as if it were bytes. Invert that conversion. A position
-        # landing inside a multibyte character is ambiguous: report its range,
-        # never manufacture a precise caret. EOF may have no supplied position.
-        reported = exc.args[1] if len(exc.args) > 1 else None
-        offset = len(source)
-        end = offset
-        if isinstance(reported, int):
-            offset = min(len(source), len(source[:reported].encode()))
-            width = len(source[reported:reported + 1].encode())
-            end = min(len(source), offset + max(0, width - 1))
-        issue('POSTGRESQL_SYNTAX', str(exc.args[0]), offset)
-        result['diagnostics'][-1].update(offset_end=end,
-                                         position_exact=end == offset)
+        offset = len(source) if exc.position is None else min(len(source), exc.position)
+        issue('POSTGRESQL_SYNTAX', exc.message, offset)
+        result['diagnostics'][-1].update(offset_end=offset, position_exact=exc.position is not None)
         result['grammar_status'] = 'invalid'
         return result
     if len(slices) > 1000:
@@ -190,24 +157,22 @@ def analyze(source, *, script=False, standard_strings=None, backslash_quote=None
                     continue
                 args = setting.get('args', [])
                 value = args[0].get('A_Const', {}).get('sval', {}).get('sval', '').lower() if len(args) == 1 else ''
-                bit = 32 if name == 'standard_conforming_strings' else 16
+                bit = sql_tree.PLAIN_STRINGS_OFF if name == 'standard_conforming_strings' else sql_tree.NO_BACKSLASH_QUOTE
                 if value in {'off', 'false', '0'}: body_flags |= bit
                 elif value in {'on', 'true', '1', 'safe_encoding'}: body_flags &= ~bit
                 elif setting.get('kind') != 'VAR_SET_CURRENT':
                     raise LanguageToolError('Routine parsing settings require an explicit native value')
             if language == 'plpgsql':
-                if patched: parser.parse_plpgsql_json(result['statements'][index]['source'], parser_options, body_flags)
-                else: parser.parse_plpgsql_json(result['statements'][index]['source'])
+                sql_tree.check_plpgsql(result['statements'][index]['source'], parser_options, body_flags)
             else:
-                if patched: parser.parse_sql_json(body, body_flags)
-                else: parse_sql(body)
+                sql_tree.parse_json(body, body_flags)
             observation['grammar_valid'] = True
         except LanguageToolError:
             result['grammar_valid'] = None if result['grammar_valid'] is not False else False
             issue('BODY_CONTEXT', 'Routine string settings require native context.', start)
             result['diagnostics'][-1]['severity'] = 'warning'
-        except parser.ParseError as error:
-            context_error = bool(re.search(r'unrecognized data type|does not exist|not a known variable|could not determine', str(error.args[0]), re.I))
+        except sql_tree.ParseError as error:
+            context_error = bool(re.search(r'unrecognized data type|does not exist|not a known variable|could not determine', error.message, re.I))
             observation['grammar_valid'] = None if context_error else False
             if not context_error:
                 result['grammar_valid'] = False

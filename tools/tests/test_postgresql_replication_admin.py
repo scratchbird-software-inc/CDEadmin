@@ -64,7 +64,7 @@ def test_publication_facts_resolve_tables_columns_and_schemas():
 
 
 def test_publication_create_with_every_clause():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_kind('publication', 'create', {
         'name': 'my pub', 'only_table': True,
         'pubtable': [{'table_name': 'service.assets',

@@ -34,7 +34,7 @@ def test_facts_read_the_server_scope_row_or_the_captured_row():
 
 
 def test_create_is_one_autocommit_statement():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     compiled = compile_database('create', {
         'name': 'New db', 'datowner': 'app_owner', 'template': 'template0',
         'encoding': 'UTF8', 'datlocaleprovider': 'icu',

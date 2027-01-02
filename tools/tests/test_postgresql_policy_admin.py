@@ -53,7 +53,7 @@ def test_expressions_are_admitted_by_the_parser_only():
 
 
 def test_create_with_every_clause():
-    from pglast import parse_sql
+    from pgadmin.cdeadmin.providers.postgresql.sql_tree import parse_sql
     text = compile_policy('create', {
         'name': 'own rows', 'schema': 'Mixed schema', 'table': 'assets',
         'type': 'restrictive', 'event': 'update',
