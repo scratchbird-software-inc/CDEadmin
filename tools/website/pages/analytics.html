@@ -6,18 +6,19 @@ parent: modules.html
 -->
 <p class="place"><a href="modules.html" t>The modules</a></p><h1 t>Analytics</h1>
 <p class="lead" t>Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.</p>
-<p t>This page describes the goal. Some of it works today, some is half done and some is only planned.</p>
-<div class="ctas"><a class="cta main" href="status/analytics.html" t>See how far this module is</a></div>
+<p t>This page describes the goal. The column “Today” says how far each part is.</p>
+<div class="ctas"><a class="cta main" href="status/analytics.html" t>What works today</a></div>
 <section><h2 t>What it is for</h2>
-<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th></tr></thead><tbody>
-<tr><td t><strong>Bring data together.</strong> A job holds the connections and the data that belong to one question. It can join tables from different databases.</td><td t>Data federation, data blending</td></tr>
-<tr><td t><strong>Keep a local copy.</strong> Data can stay live, or be copied into a local store and refreshed on a timetable.</td><td t>Caching, scheduled refresh</td></tr>
-<tr><td t><strong>Build a query without typing SQL.</strong> Choose tables, joins, groups and filters. The SQL that it makes is always there to read.</td><td t>Visual query builder</td></tr>
-<tr><td t><strong>Draw charts.</strong> Choose a chart, say which column goes where, and set its options.</td><td t>Data visualisation</td></tr>
-<tr><td t><strong>Make dashboards.</strong> Put charts and text on one page, with filters that act on all of them.</td><td t>Business intelligence (BI), dashboards</td></tr>
-<tr><td t><strong>Use work you already have.</strong> Bring in questions and dashboards from Metabase and Apache Superset, and take yours out again. Studio lists what it could not carry over.</td><td t>Import and export</td></tr>
-<tr><td t><strong>Approve before others rely on it.</strong> A job goes from a first try to an approved version. A change to an approved job starts a new version.</td><td t>Content governance, version control</td></tr>
-</tbody></table></div></section>
+<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th><th t>Today</th></tr></thead><tbody>
+<tr parts="job-workspace: Connections, DataSources, Combine, Choose connections, New datasource, Join"><td t><strong>Bring data together.</strong> A job holds the connections and the data that belong to one question. It can join tables from different databases.</td><td t>Data federation, data blending</td></tr>
+<tr parts="job-workspace: Cache; monitor: Refresh, Schedules"><td t><strong>Keep a local copy.</strong> Data can stay live, or be copied into a local store and refreshed on a timetable.</td><td t>Caching, scheduled refresh</td></tr>
+<tr parts="query-builder: Tables, Columns, Filter, CTE, Windows, Group, Run"><td t><strong>Build a query without typing SQL.</strong> Choose tables, joins, groups and filters. The SQL that it makes is always there to read.</td><td t>Visual query builder</td></tr>
+<tr parts="display-editor: Data, Chart, Builder, Format, Display options"><td t><strong>Draw charts.</strong> Choose a chart, say which column goes where, and set its options.</td><td t>Data visualisation</td></tr>
+<tr parts="dashboard-designer; dashboard-viewer"><td t><strong>Make dashboards.</strong> Put charts and text on one page, with filters that act on all of them.</td><td t>Business intelligence (BI), dashboards</td></tr>
+<tr parts="job-workspace: Exchange, Import, Export job; library: Exchange"><td t><strong>Use work you already have.</strong> Bring in questions and dashboards from Metabase and Apache Superset, and take yours out again. Studio lists what it could not carry over.</td><td t>Import and export</td></tr>
+<tr parts="job-workspace: State, Job status; dashboard-designer: Review, Approve"><td t><strong>Approve before others rely on it.</strong> A job goes from a first try to an approved version. A change to an approved job starts a new version.</td><td t>Content governance, version control</td></tr>
+</tbody></table></div>
+<p class="small" t><strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.</p></section>
 <section><h2 t>What it looks like</h2>
 <div class="shots">
 @@picture 17-analytics-dashboard | A dashboard with several charts and filters | <strong>A dashboard.</strong> Several charts with shared filters.@@

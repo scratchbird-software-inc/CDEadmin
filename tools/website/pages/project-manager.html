@@ -6,18 +6,19 @@ parent: modules.html
 -->
 <p class="place"><a href="modules.html" t>The modules</a></p><h1 t>Project Manager</h1>
 <p class="lead" t>Keep what belongs to a piece of work together: tasks, equipment, people, plans and what went wrong.</p>
-<p t>This page describes the goal. Some of it works today, some is half done and some is only planned.</p>
-<div class="ctas"><a class="cta main" href="status/project-manager.html" t>See how far this module is</a></div>
+<p t>This page describes the goal. The column “Today” says how far each part is.</p>
+<div class="ctas"><a class="cta main" href="status/project-manager.html" t>What works today</a></div>
 <section><h2 t>What it is for</h2>
-<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th></tr></thead><tbody>
-<tr><td t><strong>Know what you have.</strong> A register of servers, databases, licences, certificates and contracts, with the dates on which they run out.</td><td t>Asset management, CMDB</td></tr>
-<tr><td t><strong>Plan the work.</strong> Tasks, milestones, releases and maintenance windows on a roadmap and a calendar.</td><td t>Work tracking, release planning</td></tr>
-<tr><td t><strong>Deal with incidents.</strong> Record what happened and when, who was told, and what must still be done.</td><td t>Incident management</td></tr>
-<tr><td t><strong>Write down what to do.</strong> Step-by-step instructions, linked to the alert or the equipment they are for.</td><td t>Runbooks</td></tr>
-<tr><td t><strong>Know who is on duty.</strong> Rotations, swaps, escalation and a log for the handover.</td><td t>On-call scheduling, shift handover</td></tr>
-<tr><td t><strong>Keep work together.</strong> A project holds its queries, diagrams, notes and reports, and can be kept in Git.</td><td t>Project workspace</td></tr>
-<tr><td t><strong>Prove that checks were done.</strong> Support dates, backups that were restored as a test, and reviews of who has access.</td><td t>Compliance evidence, access review</td></tr>
-</tbody></table></div></section>
+<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th><th t>Today</th></tr></thead><tbody>
+<tr parts="assets; import-assets"><td t><strong>Know what you have.</strong> A register of servers, databases, licences, certificates and contracts, with the dates on which they run out.</td><td t>Asset management, CMDB</td></tr>
+<tr parts="plan; work-items"><td t><strong>Plan the work.</strong> Tasks, milestones, releases and maintenance windows on a roadmap and a calendar.</td><td t>Work tracking, release planning</td></tr>
+<tr parts="incident; incident-report"><td t><strong>Deal with incidents.</strong> Record what happened and when, who was told, and what must still be done.</td><td t>Incident management</td></tr>
+<tr parts="runbook"><td t><strong>Write down what to do.</strong> Step-by-step instructions, linked to the alert or the equipment they are for.</td><td t>Runbooks</td></tr>
+<tr parts="rotations-and-escalation; handover-log"><td t><strong>Know who is on duty.</strong> Rotations, swaps, escalation and a log for the handover.</td><td t>On-call scheduling, shift handover</td></tr>
+<tr parts="project-explorer; notebooks"><td t><strong>Keep work together.</strong> A project holds its queries, diagrams, notes and reports, and can be kept in Git.</td><td t>Project workspace</td></tr>
+<tr parts="systems-checks"><td t><strong>Prove that checks were done.</strong> Support dates, backups that were restored as a test, and reviews of who has access.</td><td t>Compliance evidence, access review</td></tr>
+</tbody></table></div>
+<p class="small" t><strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.</p></section>
 <section><h2 t>What it looks like</h2>
 <div class="shots">
 @@picture 80-incident | An incident with its state, its notes and what must still be done | <strong>An incident.</strong> Its notes, its times and the follow-up in one place. The incident is made up.@@

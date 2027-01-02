@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "Progetti collegati · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "Un formato di testo per diagrammi, con un visualizzatore, uno strumento di progettazione e un verificatore gratuiti. Si chiamava Diagram Design Notation (DDN). Studio lo usa per i propri diagrammi.",
  "Its website": "Il suo sito web",
- "How far it is": "A che punto è",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "Che cosa funziona in ScratchBird Studio, che cosa è fatto a metà e che cosa manca. Ricavato da un programma dal codice e dai suoi test.",
  "The status report is in English only.": "Il rapporto sullo stato è solo in inglese.",
  "Pictures · ScratchBird Studio": "Schermate · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "Come lo costruiamo",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>Versione preliminare · Destinata alla valutazione e ai test · Non per uso in produzione</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "Raccogliere i dati di uno o più database e mostrarli in grafici, tabelle e dashboard che rispondono a una domanda.",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "Questa pagina descrive l’obiettivo. Una parte funziona oggi, una parte è fatta a metà e una parte è solo prevista.",
- "See how far this module is": "Guarda a che punto è questo modulo",
  "What it is for": "A che cosa serve",
  "What it is meant to do": "Che cosa dovrebbe fare",
  "Often called": "Termini comuni",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "Un esempio: una tabella con molte colonne. Studio può mostrare le stesse righe in quattro modi. Scegline uno per vederlo.",
  "More ideas like this": "Altre idee come questa",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>Tabella e scheda insieme.</strong> La riga su cui ti trovi si apre come scheda.",
- "A table in which the first row is open as a form": "Una tabella in cui la prima riga è aperta come scheda"
+ "A table in which the first row is open as a form": "Una tabella in cui la prima riga è aperta come scheda",
+ "This page describes the goal. The column “Today” says how far each part is.": "Questa pagina descrive l’obiettivo. La colonna “Oggi” dice a che punto è ogni parte.",
+ "What works today": "Che cosa funziona oggi",
+ "Today": "Oggi",
+ "Partly working": "Funziona in parte",
+ "Working": "Funziona",
+ "Planned": "Previsto",
+ "What it does and will do": "Che cosa fa e che cosa farà",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>Funziona:</strong> tutte le parti che avevamo previsto fanno il loro lavoro. <strong>Funziona in parte:</strong> alcune parti lo fanno, o sono solo iniziate. <strong>Previsto:</strong> non funziona ancora nulla. I numeri dicono quante di queste parti funzionano. Un programma li prende dal rapporto sullo stato. Scegli una parola per vedere i dettagli."
 }

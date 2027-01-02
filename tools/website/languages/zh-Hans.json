@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "相关项目 · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "一种用文本描述图的格式，附有免费的查看器、设计器和校验器。它原名 Diagram Design Notation（DDN）。Studio 用它来画图。",
  "Its website": "它的网站",
- "How far it is": "做到了哪一步",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "ScratchBird Studio 中哪些能用，哪些做了一半，哪些还没有。由程序根据代码及其测试生成。",
  "The status report is in English only.": "进度报告只有英文版。",
  "Pictures · ScratchBird Studio": "截图 · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "我们的开发方法",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>预发布软件 · 仅供评估和测试 · 请勿用于生产环境</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "从一个或多个数据库收集数据，用图表、表格和仪表板展示出来，回答一个问题。",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "本页描述的是目标。其中有些现在能用，有些做了一半，有些还只是计划。",
- "See how far this module is": "看看这个模块做到了哪一步",
  "What it is for": "它的用途",
  "What it is meant to do": "它要做到什么",
  "Often called": "常见叫法",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "举一个例子：列很多的表。Studio 可以用四种方式显示同样的行。选择一种来看看。",
  "More ideas like this": "更多这样的想法",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>表格与表单并用。</strong>当前所在的行以表单打开。",
- "A table in which the first row is open as a form": "第一行以表单打开的表格"
+ "A table in which the first row is open as a form": "第一行以表单打开的表格",
+ "This page describes the goal. The column “Today” says how far each part is.": "本页描述的是目标。“目前”一栏说明每个部分做到了哪一步。",
+ "What works today": "目前能用的功能",
+ "Today": "目前",
+ "Partly working": "部分可用",
+ "Working": "可用",
+ "Planned": "计划中",
+ "What it does and will do": "它现在能做什么，将来会做什么",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>可用：</strong>我们为它计划的每个部分都能正常工作。<strong>部分可用：</strong>其中一些部分能工作，或者才刚开始做。<strong>计划中：</strong>还没有任何部分能用。数字表示这些部分中有多少能用。这些数字由程序从进度报告中取得。选择一个词可查看详情。"
 }

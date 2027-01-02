@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "相關專案 · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "一種用文字描述圖的格式，附有免費的檢視器、設計工具和驗證工具。它原本叫做 Diagram Design Notation（DDN）。Studio 用它來畫圖。",
  "Its website": "它的網站",
- "How far it is": "做到哪裡了",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "ScratchBird Studio 中哪些能用、哪些做到一半、哪些還沒有。由程式根據程式碼及其測試產生。",
  "The status report is in English only.": "進度報告只有英文版。",
  "Pictures · ScratchBird Studio": "畫面 · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "我們的開發方法",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>預先發行軟體 · 僅供評估與測試 · 請勿用於正式環境</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "從一個或多個資料庫收集資料，用圖表、表格和儀表板呈現，回答一個問題。",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "本頁描述的是目標。其中有些現在能用，有些做到一半，有些還只是計畫。",
- "See how far this module is": "看看這個模組做到哪裡了",
  "What it is for": "它的用途",
  "What it is meant to do": "它要做到什麼",
  "Often called": "常見名稱",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "舉一個例子：資料行很多的資料表。Studio 可以用四種方式顯示同樣的資料列。選一種來看看。",
  "More ideas like this": "更多這樣的想法",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>表格與表單並用。</strong>目前所在的資料列以表單打開。",
- "A table in which the first row is open as a form": "第一個資料列以表單打開的表格"
+ "A table in which the first row is open as a form": "第一個資料列以表單打開的表格",
+ "This page describes the goal. The column “Today” says how far each part is.": "本頁描述的是目標。「目前」一欄說明每個部分做到哪裡了。",
+ "What works today": "目前能用的功能",
+ "Today": "目前",
+ "Partly working": "部分可用",
+ "Working": "可用",
+ "Planned": "計畫中",
+ "What it does and will do": "它現在能做什麼，將來會做什麼",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>可用：</strong>我們為它規劃的每個部分都能正常運作。<strong>部分可用：</strong>其中一些部分能運作，或者才剛開始做。<strong>計畫中：</strong>還沒有任何部分能用。數字表示這些部分中有多少能用。這些數字由程式從進度報告取得。選擇一個詞可查看詳情。"
 }

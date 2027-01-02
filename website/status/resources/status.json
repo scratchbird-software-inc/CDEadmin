@@ -2,13 +2,13 @@
  "format": "sbstudio-status@1",
  "project": "ScratchBird Studio",
  "made_from": {
-  "commit": "48dc510fd",
+  "commit": "08a54bb63",
   "date": "2027-01-01",
-  "uncommitted_code": false
+  "uncommitted_code": true
  },
  "rules": 2,
  "license": "PostgreSQL",
- "note": "The figures describe the commit.",
+ "note": "The figures describe the working copy, which has code changes that are not committed yet.",
  "complexity": {
   "simple": 1,
   "moderate": 5,
@@ -49,6 +49,106 @@
      "needs": [
       "User Dashboard",
       "Environments"
+     ],
+     "lines": [
+      {
+       "title": "Connect",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Selected",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Tag",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Routes",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Credentials",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Recent",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Register connection",
+       "kind": "dialog",
+       "accepted": 10,
+       "working": 5,
+       "partly": 1
+      },
+      {
+       "title": "Authenticate to connection",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 6,
+       "partly": 0
+      },
+      {
+       "title": "Connect as another user",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 2
+      },
+      {
+       "title": "Connection routes and failover",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Import connections",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Dropped connection",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 1,
+       "partly": 4
+      },
+      {
+       "title": "About",
+       "kind": "dialog",
+       "accepted": 9,
+       "working": 5,
+       "partly": 1
+      },
+      {
+       "title": "Preferences",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 4,
+       "partly": 3
+      }
      ],
      "controls": [
       {
@@ -318,6 +418,85 @@
       "Connections",
       "SQL editor",
       "Design & Planning"
+     ],
+     "lines": [
+      {
+       "title": "Changes",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Edit",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Open",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Compare",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Bulk",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Create",
+       "kind": "group",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Review changes (SQL tab)",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Drop object",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 3,
+       "partly": 2
+      },
+      {
+       "title": "Operation plan and receipt",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 6,
+       "partly": 1
+      },
+      {
+       "title": "Clone object to another database",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -727,6 +906,127 @@
      "needs": [
       "SQL editor",
       "Data Developer"
+     ],
+     "lines": [
+      {
+       "title": "Rows",
+       "kind": "group",
+       "accepted": 5,
+       "working": 4,
+       "partly": 1
+      },
+      {
+       "title": "Edit",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Transaction",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Mode",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Columns",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Detail",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Retrieve",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Filter",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 3
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 6,
+       "working": 5,
+       "partly": 1
+      },
+      {
+       "title": "Copy",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 2
+      },
+      {
+       "title": "Import",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Column display settings",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 4,
+       "partly": 2
+      },
+      {
+       "title": "Column order",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Filter builder",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 4,
+       "partly": 2
+      },
+      {
+       "title": "Export data",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 4,
+       "partly": 2
+      },
+      {
+       "title": "Save changes",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Paste batch",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 2,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -1500,6 +1800,99 @@
       "Analytics",
       "Project Manager"
      ],
+     "lines": [
+      {
+       "title": "Run",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Plan",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Transaction",
+       "kind": "group",
+       "accepted": 5,
+       "working": 3,
+       "partly": 2
+      },
+      {
+       "title": "Format",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Assist",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 2
+      },
+      {
+       "title": "Results",
+       "kind": "group",
+       "accepted": 5,
+       "working": 4,
+       "partly": 1
+      },
+      {
+       "title": "Library",
+       "kind": "group",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Notebook",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Builder",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Visual SQL builder",
+       "kind": "dialog",
+       "accepted": 9,
+       "working": 6,
+       "partly": 1
+      },
+      {
+       "title": "Query parameters",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Save to snippets",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Explain plan",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 3
+      }
+     ],
      "controls": [
       {
        "id": "dm-sql-editor-run-run-run-statement",
@@ -2068,6 +2461,43 @@
       "Dashboard",
       "Object editor"
      ],
+     "lines": [
+      {
+       "title": "Session",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Maintain",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "End session",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Cancel query",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 3
+      }
+     ],
      "controls": [
       {
        "id": "dm-server-administration-server-session-end-session",
@@ -2248,6 +2678,50 @@
      "needs": [
       "Connections"
      ],
+     "lines": [
+      {
+       "title": "Operation",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "History",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Proof",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Back up",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 4,
+       "partly": 3
+      },
+      {
+       "title": "Restore",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 5,
+       "partly": 2
+      },
+      {
+       "title": "Record restore drill",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 5,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "dm-backup-and-restore-backup-operation-back-up",
@@ -2397,6 +2871,64 @@
      "weight": 91,
      "needs": [
       "User Dashboard"
+     ],
+     "lines": [
+      {
+       "title": "Window",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Refresh",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Open",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Choose",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Alert",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Tile",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Alert rule",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 2,
+       "partly": 3
+      },
+      {
+       "title": "Choose metrics",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -2657,6 +3189,64 @@
       "Object editor",
       "Reporting"
      ],
+     "lines": [
+      {
+       "title": "Principals",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 2
+      },
+      {
+       "title": "Grants",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Plan",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Report",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Access",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Engine",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "New user or role",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 3,
+       "partly": 2
+      },
+      {
+       "title": "Grant or revoke",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 5,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "dm-security-security-principals-new-user",
@@ -2910,6 +3500,50 @@
       "Data Developer",
       "SQL editor"
      ],
+     "lines": [
+      {
+       "title": "Import",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Between",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Generate",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Import wizard",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 5,
+       "partly": 1
+      },
+      {
+       "title": "Generate test data",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 3,
+       "partly": 3
+      }
+     ],
      "controls": [
       {
        "id": "dm-import-and-export-transfer-import-import-wizard",
@@ -3041,6 +3675,43 @@
      "weight": 107,
      "needs": [
       "Security"
+     ],
+     "lines": [
+      {
+       "title": "Sections",
+       "kind": "group",
+       "accepted": 6,
+       "working": 2,
+       "partly": 3
+      },
+      {
+       "title": "Filter",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Search",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Tree",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Search objects",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 2
+      }
      ],
      "controls": [
       {
@@ -3310,6 +3981,50 @@
       "Data viewer",
       "SQL editor"
      ],
+     "lines": [
+      {
+       "title": "Open",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Edit",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Content",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Map",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Data",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Browse",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "dm-engine-tools-tool-open-open-tool",
@@ -3484,6 +4199,29 @@
      "needs": [
       "Connections"
      ],
+     "lines": [
+      {
+       "title": "Estate",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Dates",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Set support dates",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "dm-version-currency-currency-estate-refresh",
@@ -3534,6 +4272,29 @@
      "weight": 49,
      "needs": [
       "Connections"
+     ],
+     "lines": [
+      {
+       "title": "Path",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Rules",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Environment safeguards",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -3625,6 +4386,57 @@
      "needs": [
       "Connections",
       "Project Manager"
+     ],
+     "lines": [
+      {
+       "title": "Rules",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 4
+      },
+      {
+       "title": "Scope",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Rule set",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Run",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Results",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "History",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Profile",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -4124,6 +4936,57 @@
      "needs": [
       "SQL editor"
      ],
+     "lines": [
+      {
+       "title": "Start",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Run",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Breakpoints",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Values",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Results",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Keys",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Debug with parameters",
+       "kind": "dialog",
+       "accepted": 9,
+       "working": 9,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "dm-debugger-debugger-start-debug-a-function-or-procedure",
@@ -4429,6 +5292,57 @@
      "weight": 171,
      "needs": [
       "Connections"
+     ],
+     "lines": [
+      {
+       "title": "Connection",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Run",
+       "kind": "group",
+       "accepted": 5,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Transaction",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "File",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Edit",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Open",
+       "kind": "group",
+       "accepted": 6,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "PostgreSQL terminal",
+       "kind": "group",
+       "accepted": 5,
+       "working": 4,
+       "partly": 1
+      }
      ],
      "controls": [
       {
@@ -4893,6 +5807,169 @@
       "Connections",
       "SQL editor",
       "Analytics"
+     ],
+     "lines": [
+      {
+       "title": "Search",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Results",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Detail",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Business terms",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Metrics",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Data products",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Certification",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Access",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Curation",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Index",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Ranking",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Usage",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Request data access",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Collection",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Owner and steward",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Index source",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "External catalog source",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Index backend",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Semantic index",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Ranking profile",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Synonyms",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Certification criteria",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Discovery policies",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -5609,6 +6686,64 @@
       "Object editor",
       "Project Manager"
      ],
+     "lines": [
+      {
+       "title": "Explore",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Index",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Search",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Embedding",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Registry",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Evaluation",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Deployment",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Project",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "dm-ml-and-vector-vector-explore-browse-collections-and-vector-fields",
@@ -5945,6 +7080,239 @@
      "needs": [
       "Connections",
       "SQL editor"
+     ],
+     "lines": [
+      {
+       "title": "PostgreSQL Backup and recovery",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "PostgreSQL Replication",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "PostgreSQL Data tools",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "PostgreSQL Runtime and host",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "PostgreSQL Diagnostics",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "PostgreSQL Storage",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "MySQL Backup and recovery",
+       "kind": "group",
+       "accepted": 11,
+       "working": 5,
+       "partly": 6
+      },
+      {
+       "title": "MySQL Replication",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "MySQL Data tools",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "MySQL Runtime and host",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "MySQL Diagnostics",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "MySQL Storage",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "MariaDB Backup and recovery",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "MariaDB Replication",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "MariaDB Runtime and host",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 3
+      },
+      {
+       "title": "MariaDB Storage",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "SQLite Backup and recovery",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "SQLite Data tools",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "SQLite Diagnostics",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "SQLite Runtime and host",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "SQLite Storage",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "DuckDB Backup and recovery",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "DuckDB Storage",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "DuckDB Data tools",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "DuckDB Runtime and host",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "DuckDB Diagnostics",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Firebird Diagnostics",
+       "kind": "group",
+       "accepted": 5,
+       "working": 3,
+       "partly": 2
+      },
+      {
+       "title": "Monitoring",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Firebird Runtime and host",
+       "kind": "group",
+       "accepted": 8,
+       "working": 3,
+       "partly": 5
+      },
+      {
+       "title": "Firebird Replication",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Firebird Storage",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Firebird Backup and recovery",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Firebird Data tools",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      }
      ],
      "controls": [
       {
@@ -7635,6 +9003,141 @@
       "People and teams",
       "Schedules"
      ],
+     "lines": [
+      {
+       "title": "Item",
+       "kind": "group",
+       "accepted": 7,
+       "working": 0,
+       "partly": 4
+      },
+      {
+       "title": "Labels",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Links",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Attach",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Presentation",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Find",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Arrange",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Fields",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Milestones",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Items",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Reports",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Exchange",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Connect",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Read",
+       "kind": "group",
+       "accepted": 5,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Snapshot",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "New work item",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Link ticket",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Connect tracker",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Delete work item",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "pm-work-items-work-item-new-item",
@@ -8455,6 +9958,78 @@
       "Rotations and escalation",
       "Notation tools"
      ],
+     "lines": [
+      {
+       "title": "Plan",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "On call",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Views",
+       "kind": "group",
+       "accepted": 5,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Layers",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Range",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Step",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Remind",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "New window or milestone",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "On-call rotation",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 5,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "pm-plan-create-plan-milestone",
@@ -8997,6 +10572,141 @@
       "Database state",
       "Systems checks",
       "Schedules"
+     ],
+     "lines": [
+      {
+       "title": "Asset",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Types",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Relationships",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Edit",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Arrange",
+       "kind": "group",
+       "accepted": 5,
+       "working": 1,
+       "partly": 3
+      },
+      {
+       "title": "Views",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Import",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Connections",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Dates",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "History",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Attach",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Checks",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Permissions",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "New asset",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Edit asset types",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Bulk change",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 3,
+       "partly": 2
+      },
+      {
+       "title": "Delete asset",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Fill from connections",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -9850,6 +11560,71 @@
      "needs": [
       "Assets"
      ],
+     "lines": [
+      {
+       "title": "Source",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Step",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Result",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Columns",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Saved",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Rows",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Not imported",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Rows not imported",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "pm-import-assets-import-source-choose-file",
@@ -10291,6 +12066,22 @@
      "needs": [
       "Incident"
      ],
+     "lines": [
+      {
+       "title": "Rotations",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Escalation",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "pm-rotations-and-escalation-support-rotations-add-rotation",
@@ -10427,6 +12218,22 @@
      "percent": 44,
      "weight": 17,
      "needs": [],
+     "lines": [
+      {
+       "title": "Schedules",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "List",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "pm-schedules-schedules-schedules-add-schedule",
@@ -10545,6 +12352,15 @@
       "Assets",
       "Schedules"
      ],
+     "lines": [
+      {
+       "title": "Connection",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "pm-database-state-assets-connection-link",
@@ -10639,6 +12455,15 @@
       "Incident",
       "People and teams"
      ],
+     "lines": [
+      {
+       "title": "Sharing",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "pm-sharing-incidents-sharing-share",
@@ -10689,6 +12514,29 @@
      "weight": 59,
      "needs": [
       "Work items"
+     ],
+     "lines": [
+      {
+       "title": "People",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Sources",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 2
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -10949,6 +12797,71 @@
       "Incident report",
       "Runbook",
       "Reporting"
+     ],
+     "lines": [
+      {
+       "title": "Incident",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "State",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Link",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Entries",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Report",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Journal",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Start incident",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Resolve incident",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -11386,6 +13299,57 @@
       "Incident",
       "Reporting"
      ],
+     "lines": [
+      {
+       "title": "Draft",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Sections",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Review",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Compare",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Output",
+       "kind": "group",
+       "accepted": 5,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Send",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Follow-ups",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "pm-incident-report-draft-draft-regenerate",
@@ -11785,6 +13749,43 @@
      "needs": [
       "Incident"
      ],
+     "lines": [
+      {
+       "title": "Runbook",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Steps",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Link",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Default",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Git",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "pm-runbook-runbook-runbook-new-runbook",
@@ -12137,6 +14138,71 @@
       "Schedules",
       "Reporting",
       "Data & Engine Manager"
+     ],
+     "lines": [
+      {
+       "title": "Version currency",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Record",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Nights",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Review",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Sign-off",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Capacity",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Report",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Access review sign-off",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Record backup",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 5,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -12520,6 +14586,50 @@
       "Incident",
       "Rotations and escalation"
      ],
+     "lines": [
+      {
+       "title": "Entry",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Shift",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Open",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Causes",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Times",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Handover",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "pm-handover-log-log-entry-add-entry",
@@ -12756,6 +14866,78 @@
      "weight": 193,
      "needs": [
       "Design & Planning"
+     ],
+     "lines": [
+      {
+       "title": "Projects",
+       "kind": "group",
+       "accepted": 5,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Access",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Find",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Modules",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Assets",
+       "kind": "group",
+       "accepted": 7,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Versions",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Exchange",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Kept in the project",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "New project",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 6,
+       "partly": 0
+      },
+      {
+       "title": "Set parent project",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -13348,6 +15530,43 @@
      "needs": [
       "Data & Engine Manager"
      ],
+     "lines": [
+      {
+       "title": "Notebook",
+       "kind": "group",
+       "accepted": 6,
+       "working": 6,
+       "partly": 0
+      },
+      {
+       "title": "Cells",
+       "kind": "group",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Run",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Results",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Share",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "pm-notebooks-notebook-notebook-new-notebook",
@@ -13930,6 +16149,85 @@
      "needs": [
       "Job workspace"
      ],
+     "lines": [
+      {
+       "title": "Create",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Open",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Organise",
+       "kind": "group",
+       "accepted": 6,
+       "working": 6,
+       "partly": 0
+      },
+      {
+       "title": "Trash",
+       "kind": "group",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Exchange",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Presentation",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Find and filter",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Access",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "New job",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Move to collection",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 3,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "an-library-library-create-new-job",
@@ -14466,6 +16764,176 @@
       "Project Manager",
       "Display editor",
       "Dashboard designer"
+     ],
+     "lines": [
+      {
+       "title": "Job",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "State",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 2
+      },
+      {
+       "title": "Exchange",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Project",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Git",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Connections",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "DataSources",
+       "kind": "group",
+       "accepted": 6,
+       "working": 4,
+       "partly": 1
+      },
+      {
+       "title": "Cache",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Combine",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Prepare",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Add",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Arrange",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Alerts",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Subscriptions",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Embed",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Choose connections",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "New datasource",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 3
+      },
+      {
+       "title": "Join",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 6,
+       "partly": 1
+      },
+      {
+       "title": "Job status",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Export job",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Import",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Share",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Delivery",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 5,
+       "partly": 1
+      },
+      {
+       "title": "Embed and publish",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 2
+      }
      ],
      "controls": [
       {
@@ -15267,6 +17735,78 @@
       "Job workspace",
       "Notation tools"
      ],
+     "lines": [
+      {
+       "title": "Data",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Chart",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Mode",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Builder",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "SQL",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Check",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Format",
+       "kind": "group",
+       "accepted": 6,
+       "working": 4,
+       "partly": 2
+      },
+      {
+       "title": "Result policy",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Accessibility",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Display options",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 5,
+       "partly": 2
+      }
+     ],
      "controls": [
       {
        "id": "an-display-editor-display-data-datasource",
@@ -15823,6 +18363,78 @@
       "Display editor",
       "Job workspace"
      ],
+     "lines": [
+      {
+       "title": "Cards",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Layout",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "History",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Filters",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Interaction",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 2
+      },
+      {
+       "title": "Format",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Presentation",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Review",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Approve",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Dashboard settings",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 4,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "an-dashboard-designer-design-cards-add-display",
@@ -16341,6 +18953,57 @@
       "Job workspace",
       "Notation tools"
      ],
+     "lines": [
+      {
+       "title": "View",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Filters",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Drill",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Share",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Present",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Drill through",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 2,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "an-dashboard-viewer-dashboard-view-refresh-all",
@@ -16596,6 +19259,71 @@
      "needs": [
       "Job workspace",
       "Notation tools"
+     ],
+     "lines": [
+      {
+       "title": "Tables",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Columns",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Filter",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "CTE",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Windows",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Group",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Run",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 2
+      },
+      {
+       "title": "Convert",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "AI draft",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -17144,6 +19872,43 @@
       "Data & Engine Manager",
       "Design & Planning"
      ],
+     "lines": [
+      {
+       "title": "Model",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 4
+      },
+      {
+       "title": "Fields",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Relations",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Metrics",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Review",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      }
+     ],
      "controls": [
       {
        "id": "an-models-model-model-new-model",
@@ -17335,6 +20100,36 @@
      "weight": 41,
      "needs": [
       "Job workspace"
+     ],
+     "lines": [
+      {
+       "title": "Refresh",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Schedules",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Delivery",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Allowance",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      }
      ],
      "controls": [
       {
@@ -17639,6 +20434,113 @@
       "Data dictionary",
       "Notation tools",
       "Data Developer"
+     ],
+     "lines": [
+      {
+       "title": "Add",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 3
+      },
+      {
+       "title": "Level",
+       "kind": "group",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Versions",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Review",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Files",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Exchange",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Reverse",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Data",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Arrange",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Notation",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Generate",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Compare",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "New model",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 3
+      },
+      {
+       "title": "Naming standards waiver",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Data type map",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 3,
+       "partly": 3
+      }
      ],
      "controls": [
       {
@@ -18320,6 +21222,43 @@
       "Data dictionary",
       "Data Developer"
      ],
+     "lines": [
+      {
+       "title": "Compare",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Carry",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Plan",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Change plan",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "dp-compare-and-change-plan-compare-compare-compare",
@@ -18596,6 +21535,64 @@
      "needs": [
       "Notation tools",
       "Health Reporter"
+     ],
+     "lines": [
+      {
+       "title": "Add",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Notation",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Layout",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Bind",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Version",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Save diagram",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Bind to data",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -18898,6 +21895,78 @@
       "Model designer",
       "Health Reporter",
       "Notation tools"
+     ],
+     "lines": [
+      {
+       "title": "Add",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Overlay",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Generate",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Places",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Devices",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Rack",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Resolve",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Save",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Share",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Drift overlay choice",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 0,
+       "partly": 2
+      }
      ],
      "controls": [
       {
@@ -19290,6 +22359,36 @@
       "Model designer",
       "Notation tools"
      ],
+     "lines": [
+      {
+       "title": "Draw",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Sticky",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Promote",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Save",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      }
+     ],
      "controls": [
       {
        "id": "dp-whiteboard-draw-draw-box",
@@ -19518,6 +22617,50 @@
      "needs": [
       "Notation tools",
       "Project Manager"
+     ],
+     "lines": [
+      {
+       "title": "Branch",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Link",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Notes",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Convert",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Link branch",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -19766,6 +22909,78 @@
       "Data dictionary",
       "Reporting",
       "Project Manager"
+     ],
+     "lines": [
+      {
+       "title": "Text",
+       "kind": "group",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Insert",
+       "kind": "group",
+       "accepted": 5,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Link",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Notes",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Generate",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "History",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Publish",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Output",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Find",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Publish",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 2,
+       "partly": 2
+      }
      ],
      "controls": [
       {
@@ -20327,6 +23542,64 @@
       "Document",
       "Reporting"
      ],
+     "lines": [
+      {
+       "title": "Model",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Describe",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "History",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Shared",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Compare",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Comments",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Publish",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "dp-data-dictionary-dictionary-model-choose-model",
@@ -20753,6 +24026,57 @@
      "needs": [
       "Notation tools"
      ],
+     "lines": [
+      {
+       "title": "Add",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Controls",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 4
+      },
+      {
+       "title": "Data",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Flow",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Screenshot",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Redact regions",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Bind control to data",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 2
+      }
+     ],
      "controls": [
       {
        "id": "dp-screen-mesh-designer-screen-add-region",
@@ -20963,6 +24287,57 @@
      "needs": [
       "Notation tools",
       "Analytics"
+     ],
+     "lines": [
+      {
+       "title": "Add",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 3
+      },
+      {
+       "title": "Usage",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Plan",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Versions",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Status",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Accept cube version",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 1
+      }
      ],
      "controls": [
       {
@@ -21393,6 +24768,218 @@
       "Analytics",
       "Health Reporter",
       "Notation tools"
+     ],
+     "lines": [
+      {
+       "title": "Template",
+       "kind": "group",
+       "accepted": 7,
+       "working": 5,
+       "partly": 2
+      },
+      {
+       "title": "Status",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Check",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Header and footer",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Numbers",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Add",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Flow",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Arrange",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Text",
+       "kind": "group",
+       "accepted": 5,
+       "working": 4,
+       "partly": 1
+      },
+      {
+       "title": "Data",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Charts",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Graphics",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Sources",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Parameters",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Sensitive",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Styles",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 4
+      },
+      {
+       "title": "Preview",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Output",
+       "kind": "group",
+       "accepted": 6,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Page setup",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Header and footer",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Section properties",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Data sources",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Parameters",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Expression builder",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Chart or diagram block",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 2,
+       "partly": 2
+      },
+      {
+       "title": "Table block",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 4,
+       "partly": 2
+      },
+      {
+       "title": "Prompted field",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Save template",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Send for approval",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 1,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -22499,6 +26086,78 @@
       "Template designer",
       "Send"
      ],
+     "lines": [
+      {
+       "title": "Report",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Data",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Edit",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Review",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Checks",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Approvers",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 5,
+       "working": 4,
+       "partly": 1
+      },
+      {
+       "title": "Generate report",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Sign-off",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Export",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "rp-report-editor-report-report-generate",
@@ -22911,6 +26570,57 @@
       "Report editor",
       "Schedules"
      ],
+     "lines": [
+      {
+       "title": "Send",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Check",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Message",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Channel",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Safety",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Log",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Review and send",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 2,
+       "partly": 4
+      }
+     ],
      "controls": [
       {
        "id": "rp-send-send-send-review-and-send",
@@ -23222,6 +26932,36 @@
       "Send",
       "Project Manager"
      ],
+     "lines": [
+      {
+       "title": "Schedule",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Check",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Event",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "New schedule",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 3,
+       "partly": 2
+      }
+     ],
      "controls": [
       {
        "id": "rp-schedules-schedule-schedule-schedule",
@@ -23386,6 +27126,57 @@
      "weight": 89,
      "needs": [
       "Template designer"
+     ],
+     "lines": [
+      {
+       "title": "Open",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Organise",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Trash",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Import",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Find",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Import template",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 1,
+       "partly": 1
+      }
      ],
      "controls": [
       {
@@ -23706,6 +27497,64 @@
      "weight": 183,
      "needs": [
       "Project Manager"
+     ],
+     "lines": [
+      {
+       "title": "Commit",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Branch",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Remote",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Structure",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Log",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Fix",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Commit",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Push and pull",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -24051,6 +27900,64 @@
      "needs": [
       "Source control"
      ],
+     "lines": [
+      {
+       "title": "Compare",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Sides",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Options",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Plan",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Mapping",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Order",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Mapping review",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Comparison options",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "compare-compare-compare",
@@ -24365,6 +28272,57 @@
       "Environments",
       "Project Manager"
      ],
+     "lines": [
+      {
+       "title": "Deploy",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Plan",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Record",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Checks",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Path",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Deploy plan",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Deployment receipt",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 3,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "deploy-deploy-deploy",
@@ -24665,6 +28623,36 @@
       "Source control",
       "Compare"
      ],
+     "lines": [
+      {
+       "title": "Migration",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Record",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Remote",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Drift",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "migration-migration-new",
@@ -24877,6 +28865,57 @@
      "percent": 54,
      "weight": 224,
      "needs": [],
+     "lines": [
+      {
+       "title": "Move",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Format",
+       "kind": "group",
+       "accepted": 5,
+       "working": 4,
+       "partly": 1
+      },
+      {
+       "title": "Progress",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Mapping",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Saved",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Preview",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Transfer",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 6,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "move-move-import",
@@ -25265,6 +29304,43 @@
      "needs": [
       "Data & Engine Manager"
      ],
+     "lines": [
+      {
+       "title": "Create",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Size",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Rules",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Report",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Masked copy",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 6,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "create-create-masked-copy",
@@ -25487,6 +29563,78 @@
      "weight": 259,
      "needs": [
       "Move data"
+     ],
+     "lines": [
+      {
+       "title": "Pipeline",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Run",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Schedule",
+       "kind": "group",
+       "accepted": 7,
+       "working": 5,
+       "partly": 2
+      },
+      {
+       "title": "Nodes",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Runs",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Sources",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Canvas",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Add pipeline node",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Settle unknown run",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Schedule authority",
+       "kind": "shared",
+       "accepted": 8,
+       "working": 7,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -25954,6 +30102,141 @@
      "needs": [
       "Move data",
       "User Dashboard"
+     ],
+     "lines": [
+      {
+       "title": "Capture",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Flow",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Method",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Targets",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Schema",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Schedule",
+       "kind": "group",
+       "accepted": 7,
+       "working": 5,
+       "partly": 2
+      },
+      {
+       "title": "Health",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Alert rules",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Manage",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Check",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Topology",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Limits",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Events",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Lag limit",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Observe",
+       "kind": "group",
+       "accepted": 7,
+       "working": 5,
+       "partly": 2
+      },
+      {
+       "title": "New capture",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 4,
+       "partly": 1
+      },
+      {
+       "title": "Log method setup",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Lag limit",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Schedule authority",
+       "kind": "shared",
+       "accepted": 8,
+       "working": 7,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -26917,6 +31200,22 @@
      "needs": [
       "Data & Engine Manager"
      ],
+     "lines": [
+      {
+       "title": "Path",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Rules",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "environments-path-set-path",
@@ -27019,6 +31318,78 @@
      "needs": [
       "Project Manager",
       "Pipelines"
+     ],
+     "lines": [
+      {
+       "title": "Scope",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Trace",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "View",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Fields",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Analysis",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Snapshots",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Edge",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Sources",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Exchange",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Keep",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -27400,6 +31771,85 @@
      "weight": 136,
      "needs": [
       "Project Manager"
+     ],
+     "lines": [
+      {
+       "title": "Find",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Keep",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Exchange",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Schema",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Serving",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Promises",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "People",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Resource",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Check",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Life cycle",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Versions",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      }
      ],
      "controls": [
       {
@@ -27814,6 +32264,71 @@
      "weight": 158,
      "needs": [
       "Project Manager"
+     ],
+     "lines": [
+      {
+       "title": "Keep",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Exchange",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Read",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Check",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Operations",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Events",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Shared",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Test",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Release",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -28355,6 +32870,71 @@
       "Engine",
       "Project Manager"
      ],
+     "lines": [
+      {
+       "title": "Lists",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 4
+      },
+      {
+       "title": "Views",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Filter",
+       "kind": "group",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Act",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 3
+      },
+      {
+       "title": "Attach",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Item",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "History",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Sort",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Acknowledge problem",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 3,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "hr-status-status-lists-problems",
@@ -28799,6 +33379,29 @@
      "needs": [
       "Notation tools"
      ],
+     "lines": [
+      {
+       "title": "Layout",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Zoom",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "hr-status-map-map-layout-layered",
@@ -28920,6 +33523,148 @@
       "Engine",
       "Import and export",
       "Containment hierarchy"
+     ],
+     "lines": [
+      {
+       "title": "Add",
+       "kind": "group",
+       "accepted": 5,
+       "working": 1,
+       "partly": 4
+      },
+      {
+       "title": "Edit",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Discover",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Contacts",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Times",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Escalation",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Attach",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Commands",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Rules",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Files",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "State",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Containment",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Host",
+       "kind": "dialog",
+       "accepted": 10,
+       "working": 8,
+       "partly": 0
+      },
+      {
+       "title": "Service",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 5,
+       "partly": 1
+      },
+      {
+       "title": "Contact",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 2
+      },
+      {
+       "title": "Time period",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 3,
+       "partly": 2
+      },
+      {
+       "title": "Command",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Escalation",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 5,
+       "partly": 1
+      },
+      {
+       "title": "Enable command execution",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -29531,6 +34276,64 @@
       "Status",
       "Engine"
      ],
+     "lines": [
+      {
+       "title": "Schedule",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Type",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "View",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Handle",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Global",
+       "kind": "group",
+       "accepted": 5,
+       "working": 4,
+       "partly": 1
+      },
+      {
+       "title": "Per object",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "External",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Schedule downtime",
+       "kind": "dialog",
+       "accepted": 9,
+       "working": 6,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "hr-control-downtime-schedule-schedule",
@@ -29896,6 +34699,43 @@
       "Analytics",
       "Reporting"
      ],
+     "lines": [
+      {
+       "title": "Reports",
+       "kind": "group",
+       "accepted": 7,
+       "working": 0,
+       "partly": 4
+      },
+      {
+       "title": "Period",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Options",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Edit",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Send",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "hr-reports-reports-reports-availability",
@@ -30216,6 +35056,64 @@
       "Reports",
       "Control"
      ],
+     "lines": [
+      {
+       "title": "Engine",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Run",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Settings",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Load",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Capacity",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Plugins",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Passive",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Remote",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "hr-engine-engine-engine-status",
@@ -30519,6 +35417,57 @@
      "needs": [
       "Configure"
      ],
+     "lines": [
+      {
+       "title": "Import",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Check",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Options",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Export",
+       "kind": "group",
+       "accepted": 3,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Format",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "State",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Import Nagios configuration",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 2,
+       "partly": 1
+      }
+     ],
      "controls": [
       {
        "id": "hr-import-and-export-import-import-import-file",
@@ -30757,6 +35706,78 @@
       "Status",
       "Reports",
       "Project Manager"
+     ],
+     "lines": [
+      {
+       "title": "Levels",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Members",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Fill",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Roll-up",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Filter",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Photos",
+       "kind": "group",
+       "accepted": 4,
+       "working": 2,
+       "partly": 2
+      },
+      {
+       "title": "Show",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Scope",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Diagrams",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Hierarchy levels",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 3,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -31156,6 +36177,71 @@
      "weight": 111,
      "needs": [
       "Project Manager"
+     ],
+     "lines": [
+      {
+       "title": "Find",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Trace",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Waterfall",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Span",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Map",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Related",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Take in",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Policy",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Keep",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 1
+      }
      ],
      "controls": [
       {
@@ -31632,6 +36718,29 @@
      "needs": [
       "Data Developer"
      ],
+     "lines": [
+      {
+       "title": "Attention",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Customise",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 1
+      },
+      {
+       "title": "Snooze attention item",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "ud-dashboard-dashboard-attention-from-data-developer-schedules-capture-flows-replication-pipeline-runs",
@@ -31682,6 +36791,36 @@
      "weight": 39,
      "needs": [
       "Dashboard"
+     ],
+     "lines": [
+      {
+       "title": "Tiles",
+       "kind": "group",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Locked",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Layout",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Tile settings",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -31855,6 +36994,36 @@
      "percent": 57,
      "weight": 49,
      "needs": [],
+     "lines": [
+      {
+       "title": "Colour themes",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Fonts and text size",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 6,
+       "partly": 2
+      },
+      {
+       "title": "Window layout",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 8,
+       "partly": 0
+      },
+      {
+       "title": "Accessibility and presets",
+       "kind": "dialog",
+       "accepted": 8,
+       "working": 1,
+       "partly": 0
+      }
+     ],
      "controls": []
     },
     {
@@ -31864,6 +37033,57 @@
      "percent": 50,
      "weight": 154,
      "needs": [],
+     "lines": [
+      {
+       "title": "Main menus",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Application menus",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Icon bars",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Look of the icon bars",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 5,
+       "partly": 0
+      },
+      {
+       "title": "Actions and icons",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 6,
+       "partly": 1
+      },
+      {
+       "title": "Keyboard shortcuts",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 7,
+       "partly": 0
+      },
+      {
+       "title": "Interface profiles",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      }
+     ],
      "controls": []
     },
     {
@@ -31873,6 +37093,57 @@
      "percent": 50,
      "weight": 83,
      "needs": [],
+     "lines": [
+      {
+       "title": "Database engines",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Queries",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Designers",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Modules for everyone",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "People",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 3,
+       "partly": 3
+      },
+      {
+       "title": "Groups",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Settings window",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 3,
+       "partly": 1
+      }
+     ],
      "controls": []
     },
     {
@@ -31884,6 +37155,71 @@
      "needs": [
       "AI administration",
       "Data & Engine Manager"
+     ],
+     "lines": [
+      {
+       "title": "Session",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Context",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Plan",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Query",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Runs",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Sessions",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Records",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Ask AI in the SQL Editor",
+       "kind": "dialog",
+       "accepted": 7,
+       "working": 7,
+       "partly": 0
+      },
+      {
+       "title": "Confirm a high-risk action",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -32310,6 +37646,78 @@
      "weight": 156,
      "needs": [
       "Project Manager"
+     ],
+     "lines": [
+      {
+       "title": "Models",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Agents",
+       "kind": "group",
+       "accepted": 4,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Limits of an agent",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Databases",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Studio tools",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Policies",
+       "kind": "group",
+       "accepted": 5,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Sensitive data",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Search index",
+       "kind": "group",
+       "accepted": 1,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Emergency",
+       "kind": "group",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "AI settings",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 1,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -32863,6 +38271,99 @@
      "needs": [
       "Menus, icon bars and actions"
      ],
+     "lines": [
+      {
+       "title": "Open",
+       "kind": "group",
+       "accepted": 4,
+       "working": 3,
+       "partly": 1
+      },
+      {
+       "title": "Tabs",
+       "kind": "group",
+       "accepted": 6,
+       "working": 6,
+       "partly": 0
+      },
+      {
+       "title": "Panels",
+       "kind": "group",
+       "accepted": 5,
+       "working": 4,
+       "partly": 1
+      },
+      {
+       "title": "Status",
+       "kind": "group",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Language",
+       "kind": "group",
+       "accepted": 1,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Command palette",
+       "kind": "group",
+       "accepted": 4,
+       "working": 1,
+       "partly": 2
+      },
+      {
+       "title": "Quick search",
+       "kind": "group",
+       "accepted": 2,
+       "working": 0,
+       "partly": 2
+      },
+      {
+       "title": "Keys",
+       "kind": "group",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "SQL reference",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Database engine reference",
+       "kind": "dialog",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Glossary of terms",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Help",
+       "kind": "dialog",
+       "accepted": 2,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "About",
+       "kind": "dialog",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      }
+     ],
      "controls": [
       {
        "id": "ud-window-search-and-help-window-open-a-module-from-the-side-bar",
@@ -33283,6 +38784,85 @@
      "needs": [
       "Preferences and access"
      ],
+     "lines": [
+      {
+       "title": "Sign in",
+       "kind": "dialog",
+       "accepted": 6,
+       "working": 5,
+       "partly": 1
+      },
+      {
+       "title": "Sign in on the desktop",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Outside sign-in services",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "Two-step check",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Two-step setup",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 3
+      },
+      {
+       "title": "Forgotten password",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Change password",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      },
+      {
+       "title": "Session",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Unlock",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 2,
+       "partly": 1
+      },
+      {
+       "title": "Saved passwords",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 1,
+       "partly": 0
+      },
+      {
+       "title": "User management",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 1,
+       "partly": 0
+      }
+     ],
      "controls": []
     },
     {
@@ -33293,6 +38873,85 @@
      "weight": 187,
      "needs": [
       "Window, search and help"
+     ],
+     "lines": [
+      {
+       "title": "Window",
+       "kind": "group",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Job notice",
+       "kind": "dialog",
+       "accepted": 2,
+       "working": 1,
+       "partly": 1
+      },
+      {
+       "title": "Processes",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Job details",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Storage manager",
+       "kind": "dialog",
+       "accepted": 9,
+       "working": 8,
+       "partly": 0
+      },
+      {
+       "title": "Choose a file",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 3,
+       "partly": 0
+      },
+      {
+       "title": "Import or export servers",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 0,
+       "partly": 4
+      },
+      {
+       "title": "Deploy a cloud database",
+       "kind": "dialog",
+       "accepted": 5,
+       "working": 1,
+       "partly": 4
+      },
+      {
+       "title": "Desktop settings",
+       "kind": "dialog",
+       "accepted": 4,
+       "working": 4,
+       "partly": 0
+      },
+      {
+       "title": "Program log",
+       "kind": "dialog",
+       "accepted": 2,
+       "working": 2,
+       "partly": 0
+      },
+      {
+       "title": "Program update",
+       "kind": "dialog",
+       "accepted": 3,
+       "working": 0,
+       "partly": 0
+      }
      ],
      "controls": [
       {
@@ -33561,6 +39220,7 @@
      "percent": 9,
      "weight": 276,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-clickhouse-register",
@@ -33836,6 +39496,7 @@
      "percent": 66,
      "weight": 281,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-dolt-register",
@@ -34136,6 +39797,7 @@
      "percent": 9,
      "weight": 281,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-xtdb-register",
@@ -34424,6 +40086,7 @@
      "percent": 67,
      "weight": 281,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-cockroachdb-register",
@@ -34727,6 +40390,7 @@
      "percent": 46,
      "weight": 281,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-tidb-register",
@@ -35027,6 +40691,7 @@
      "percent": 17,
      "weight": 261,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-vitess-register",
@@ -35305,6 +40970,7 @@
      "percent": 46,
      "weight": 281,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-yugabytedb-register",
@@ -35605,6 +41271,7 @@
      "percent": 11,
      "weight": 276,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-yugabytedb-ycql-register",
@@ -35883,6 +41550,7 @@
      "percent": 9,
      "weight": 276,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-redis-register",
@@ -36158,6 +41826,7 @@
      "percent": 9,
      "weight": 271,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-cassandra-register",
@@ -36420,6 +42089,7 @@
      "percent": 0,
      "weight": 256,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-foundationdb-register",
@@ -36664,6 +42334,7 @@
      "percent": 1,
      "weight": 256,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-tikv-register",
@@ -36911,6 +42582,7 @@
      "percent": 1,
      "weight": 281,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-apache-ignite-register",
@@ -37184,6 +42856,7 @@
      "percent": 9,
      "weight": 281,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-immudb-register",
@@ -37472,6 +43145,7 @@
      "percent": 9,
      "weight": 281,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-mongodb-register",
@@ -37760,6 +43434,7 @@
      "percent": 7,
      "weight": 281,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-neo4j-register",
@@ -38045,6 +43720,7 @@
      "percent": 7,
      "weight": 276,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-opensearch-register",
@@ -38317,6 +43993,7 @@
      "percent": 7,
      "weight": 276,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-opensearch-sql-ppl-register",
@@ -38589,6 +44266,7 @@
      "percent": 7,
      "weight": 271,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-milvus-register",
@@ -38848,6 +44526,7 @@
      "percent": 9,
      "weight": 276,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "oe-influxdb-register",
@@ -39289,6 +44968,7 @@
      "percent": 46,
      "weight": 260,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "nt-view-1",
@@ -39482,6 +45162,7 @@
      "percent": 6,
      "weight": 155,
      "needs": [],
+     "lines": [],
      "controls": [
       {
        "id": "nt-ver-1",
@@ -39605,6 +45286,7 @@
       "Viewer",
       "Verifier"
      ],
+     "lines": [],
      "controls": [
       {
        "id": "nt-des-1",
@@ -39759,6 +45441,7 @@
      "needs": [
       "Verifier"
      ],
+     "lines": [],
      "controls": [
       {
        "id": "nt-con-1",

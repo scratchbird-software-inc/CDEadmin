@@ -6,6 +6,8 @@ The status report says what works, what is partly done and what has not been sta
 
 **No other page of the website says how far the program is.** Such a statement grows old as the work goes on; the report is made again from the code. `tools/tests/test_website.py` checks this.
 
+One exception (owner, 1 January 2027): the page of each module marks its features as working, partly working or planned. `tools/website/build.py` counts the marks from `website/status/resources/status.json`, so they are made again with the report and nobody types them. A feature is working only when every accepted part of it does its job. The attribute `parts` of a row names the work areas, groups and dialogs that the feature is made of; the build stops when the report no longer has one of them.
+
 ## 1. Tone
 
 Honest, straightforward, humble and forward looking. The report is not marketing: it makes no comparison that says this project is better than another. A reader should be able to see how the work is going and why it is being done.

@@ -6,19 +6,20 @@ parent: modules.html
 -->
 <p class="place"><a href="modules.html" t>The modules</a></p><h1 t>Data &amp; Engine Manager</h1>
 <p class="lead" t>Connect to a database, see what is in it, work with its data, and look after the server it runs on.</p>
-<p t>This page describes the goal. Some of it works today, some is half done and some is only planned.</p>
-<div class="ctas"><a class="cta main" href="status/data-engine-manager.html" t>See how far this module is</a></div>
+<p t>This page describes the goal. The column “Today” says how far each part is.</p>
+<div class="ctas"><a class="cta main" href="status/data-engine-manager.html" t>What works today</a></div>
 <section><h2 t>What it is for</h2>
-<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th></tr></thead><tbody>
-<tr><td t><strong>See what is there.</strong> A tree shows servers, databases, schemas, tables and everything else that kind of database has.</td><td t>Database browser, object explorer</td></tr>
-<tr><td t><strong>Work with rows.</strong> Show a table as a grid, or its rows as forms that arrange themselves. Change values, and review the changes before you save them.</td><td t>Data editor</td></tr>
-<tr><td t><strong>Write SQL.</strong> An editor that knows the language of each database, with results, query plans and control of transactions.</td><td t>SQL editor, query tool</td></tr>
-<tr><td t><strong>Change the structure.</strong> Create and change tables, views and other objects in forms. Studio shows the SQL before it runs.</td><td t>Schema design, DDL</td></tr>
-<tr><td t><strong>Decide who may do what.</strong> Users, roles and rights, and a report of who can reach what.</td><td t>Access control, privilege management</td></tr>
-<tr><td t><strong>Back up and restore.</strong> Make a backup, restore it, and keep a record that the restore was tried.</td><td t>Backup and recovery</td></tr>
-<tr><td t><strong>Watch a server.</strong> Dashboards for each database, with sessions, locks and what the server is doing now.</td><td t>Database monitoring, performance monitoring</td></tr>
-<tr><td t><strong>Find mistakes in stored code.</strong> Step through a function or a procedure, and look at its values.</td><td t>Debugger</td></tr>
-</tbody></table></div></section>
+<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th><th t>Today</th></tr></thead><tbody>
+<tr parts="inspector-and-search"><td t><strong>See what is there.</strong> A tree shows servers, databases, schemas, tables and everything else that kind of database has.</td><td t>Database browser, object explorer</td></tr>
+<tr parts="data-viewer: Rows, Mode, Edit, Transaction, Save changes"><td t><strong>Work with rows.</strong> Show a table as a grid, or its rows as forms that arrange themselves. Change values, and review the changes before you save them.</td><td t>Data editor</td></tr>
+<tr parts="sql-editor: Run, Plan, Transaction, Assist, Results, Explain plan"><td t><strong>Write SQL.</strong> An editor that knows the language of each database, with results, query plans and control of transactions.</td><td t>SQL editor, query tool</td></tr>
+<tr parts="object-editor: Create, Edit, Changes, Review changes (SQL tab), Drop object"><td t><strong>Change the structure.</strong> Create and change tables, views and other objects in forms. Studio shows the SQL before it runs.</td><td t>Schema design, DDL</td></tr>
+<tr parts="security"><td t><strong>Decide who may do what.</strong> Users, roles and rights, and a report of who can reach what.</td><td t>Access control, privilege management</td></tr>
+<tr parts="backup-and-restore"><td t><strong>Back up and restore.</strong> Make a backup, restore it, and keep a record that the restore was tried.</td><td t>Backup and recovery</td></tr>
+<tr parts="dashboard; server-administration: Session, Show"><td t><strong>Watch a server.</strong> Dashboards for each database, with sessions, locks and what the server is doing now.</td><td t>Database monitoring, performance monitoring</td></tr>
+<tr parts="debugger"><td t><strong>Find mistakes in stored code.</strong> Step through a function or a procedure, and look at its values.</td><td t>Debugger</td></tr>
+</tbody></table></div>
+<p class="small" t><strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.</p></section>
 <section><h2 t>What it looks like</h2>
 <div class="shots">
 @@picture 10-sql-editor | The SQL editor with a query and its result | <strong>Write SQL.</strong> The editor colours your query and shows the result below it.@@

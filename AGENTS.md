@@ -700,7 +700,8 @@ other projects generate in that format.
 - All diagram calculation is on the host, in Python or C++. The browser displays tiles and sends changes back. Very large diagrams are tiled.
 - Drawing speed is a requirement, not a later improvement. Measure a large diagram before and after a change to layout or routing.
 - The status report is the folder `status` of the website and replaces the old status page; `make status-report` makes it. No other page of the website
-  gives progress figures or says what works: such pages grow old.
+  gives progress figures or says what works: such pages grow old. Exception (owner, 2027-01-01): the module pages mark each feature as working, partly working
+  or planned; the website build takes the marks from the report's `status.json`, never by hand.
 
 ## Status report, names and ScratchBird scope (owner direction, 2026-12-31)
 

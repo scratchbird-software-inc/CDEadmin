@@ -93,6 +93,29 @@ def test_only_the_status_report_says_how_far_the_program_is():
         assert not re.search(r'\d ?%|\b\d+ of \d+\b|Works best today|Still thin|\{date\}', text), path.name
 
 
+def test_a_module_page_takes_its_marks_from_the_status_report():
+    """Each feature is marked as working, partly working or planned by the build, never by hand (owner, 1 January 2027)."""
+    for module, _title in build.MODULES:
+        source = (ROOT / 'tools/website/pages' / (module + '.html')).read_text(encoding='utf-8')
+        assert source.count('<tr parts="') == source.count('<tr') - 1 > 4, module          # all rows but the heading
+        assert 'class="state' not in source, module
+        assert (SITE / (module + '.html')).read_text(encoding='utf-8').count('class="state ') == source.count('<tr parts="'), module
+
+
+def test_a_feature_works_only_when_all_its_accepted_parts_do(monkeypatch):
+    def lines(*counts):
+        found = [{'title': 'G%d' % n, 'accepted': a, 'working': w, 'partly': p} for n, (a, w, p) in enumerate(counts)]
+        monkeypatch.setattr(build, 'report', lambda: {'modules': [{'id': 'some_module', 'areas': [{'id': 'area', 'lines': found}]}]})
+    for counts, expected in (([(2, 2, 0), (1, 1, 0)], 'working'), ([(2, 2, 0), (1, 0, 0)], 'partly'), ([(2, 0, 1)], 'partly'), ([(2, 0, 0)], 'planned')):
+        lines(*counts)
+        assert 'class="state %s" href="status/some-module-area.html"' % expected in build.state('some-module', 'area'), counts
+    lines((2, 2, 0), (1, 0, 0))
+    assert 'state working' in build.state('some-module', 'area: G0')
+    assert 'state planned' in build.state('some-module', '')
+    with pytest.raises(SystemExit):
+        build.state('some-module', 'area: Gone')
+
+
 def test_the_status_report_says_only_how_many_security_faults_are_open():
     status = json.loads((SITE / 'status/resources/status.json').read_text(encoding='utf-8'))
     assert set(status['security_faults_open']) == {'open', 'as_of'}

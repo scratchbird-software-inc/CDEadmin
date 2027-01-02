@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "ਜੁੜੇ ਹੋਏ ਪ੍ਰੋਜੈਕਟ · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "ਡਾਇਗ੍ਰਾਮਾਂ ਲਈ ਇੱਕ ਟੈਕਸਟ ਫਾਰਮੈਟ, ਜਿਸ ਨਾਲ ਮੁਫ਼ਤ ਵਿਊਅਰ, ਡਿਜ਼ਾਈਨਰ ਅਤੇ ਵੈਰੀਫਾਇਰ ਮਿਲਦੇ ਹਨ। ਪਹਿਲਾਂ ਇਸ ਦਾ ਨਾਂ Diagram Design Notation (DDN) ਸੀ। Studio ਆਪਣੇ ਡਾਇਗ੍ਰਾਮਾਂ ਲਈ ਇਸੇ ਨੂੰ ਵਰਤਦਾ ਹੈ।",
  "Its website": "ਇਸ ਦੀ ਵੈੱਬਸਾਈਟ",
- "How far it is": "ਕੰਮ ਕਿੱਥੇ ਤੱਕ ਪਹੁੰਚਿਆ ਹੈ",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "ScratchBird Studio ਵਿੱਚ ਕੀ ਚੱਲਦਾ ਹੈ, ਕੀ ਅੱਧਾ ਬਣਿਆ ਹੈ ਅਤੇ ਕੀ ਬਾਕੀ ਹੈ। ਇਸ ਨੂੰ ਇੱਕ ਪ੍ਰੋਗਰਾਮ ਕੋਡ ਅਤੇ ਉਸ ਦੇ ਟੈਸਟਾਂ ਤੋਂ ਬਣਾਉਂਦਾ ਹੈ।",
  "The status report is in English only.": "ਸਥਿਤੀ ਰਿਪੋਰਟ ਸਿਰਫ਼ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹੈ।",
  "Pictures · ScratchBird Studio": "ਤਸਵੀਰਾਂ · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "ਅਸੀਂ ਇਸ ਨੂੰ ਕਿਵੇਂ ਬਣਾਉਂਦੇ ਹਾਂ",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>ਪ੍ਰੀ-ਰਿਲੀਜ਼ ਸਾਫ਼ਟਵੇਅਰ · ਮੁਲਾਂਕਣ ਅਤੇ ਟੈਸਟਿੰਗ ਲਈ · ਪ੍ਰੋਡਕਸ਼ਨ ਵਿੱਚ ਵਰਤੋਂ ਲਈ ਨਹੀਂ</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "ਇੱਕ ਜਾਂ ਵੱਧ ਡਾਟਾਬੇਸਾਂ ਤੋਂ ਡਾਟਾ ਇਕੱਠਾ ਕਰੋ, ਅਤੇ ਉਸ ਨੂੰ ਅਜਿਹੇ ਚਾਰਟਾਂ, ਸਾਰਣੀਆਂ ਅਤੇ ਡੈਸ਼ਬੋਰਡਾਂ ਵਿੱਚ ਵਿਖਾਓ ਜੋ ਕਿਸੇ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦੇਣ।",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "ਇਸ ਪੰਨੇ ’ਤੇ ਟੀਚਾ ਦੱਸਿਆ ਗਿਆ ਹੈ। ਇਸ ਵਿੱਚੋਂ ਕੁਝ ਅੱਜ ਚੱਲਦਾ ਹੈ, ਕੁਝ ਅੱਧਾ ਬਣਿਆ ਹੈ ਅਤੇ ਕੁਝ ਦੀ ਸਿਰਫ਼ ਯੋਜਨਾ ਹੈ।",
- "See how far this module is": "ਵੇਖੋ ਇਹ ਮੋਡੀਊਲ ਕਿੱਥੇ ਤੱਕ ਪਹੁੰਚਿਆ ਹੈ",
  "What it is for": "ਇਹ ਕਿਸ ਕੰਮ ਲਈ ਹੈ",
  "What it is meant to do": "ਇਸ ਨੇ ਕੀ-ਕੀ ਕਰਨਾ ਹੈ",
  "Often called": "ਆਮ ਤੌਰ ’ਤੇ ਇਸ ਨੂੰ ਕਹਿੰਦੇ ਹਨ",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "ਇੱਕ ਮਿਸਾਲ: ਬਹੁਤ ਸਾਰੇ ਕਾਲਮਾਂ ਵਾਲਾ ਟੇਬਲ। Studio ਉਹੀ ਕਤਾਰਾਂ ਚਾਰ ਤਰੀਕਿਆਂ ਨਾਲ ਵਿਖਾ ਸਕਦਾ ਹੈ। ਵੇਖਣ ਲਈ ਕੋਈ ਇੱਕ ਚੁਣੋ।",
  "More ideas like this": "ਅਜਿਹੇ ਹੋਰ ਵਿਚਾਰ",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>ਟੇਬਲ ਅਤੇ ਫਾਰਮ ਨਾਲੋ-ਨਾਲ।</strong> ਤੁਸੀਂ ਜਿਸ ਕਤਾਰ ’ਤੇ ਹੋ, ਉਹ ਫਾਰਮ ਵਜੋਂ ਖੁੱਲ੍ਹਦੀ ਹੈ।",
- "A table in which the first row is open as a form": "ਇੱਕ ਟੇਬਲ, ਜਿਸ ਵਿੱਚ ਪਹਿਲੀ ਕਤਾਰ ਫਾਰਮ ਵਜੋਂ ਖੁੱਲ੍ਹੀ ਹੈ"
+ "A table in which the first row is open as a form": "ਇੱਕ ਟੇਬਲ, ਜਿਸ ਵਿੱਚ ਪਹਿਲੀ ਕਤਾਰ ਫਾਰਮ ਵਜੋਂ ਖੁੱਲ੍ਹੀ ਹੈ",
+ "This page describes the goal. The column “Today” says how far each part is.": "ਇਸ ਪੰਨੇ ’ਤੇ ਟੀਚਾ ਦੱਸਿਆ ਗਿਆ ਹੈ। “ਅੱਜ” ਵਾਲਾ ਕਾਲਮ ਦੱਸਦਾ ਹੈ ਕਿ ਹਰ ਹਿੱਸਾ ਕਿੱਥੇ ਤੱਕ ਪਹੁੰਚਿਆ ਹੈ।",
+ "What works today": "ਅੱਜ ਕੀ ਚੱਲਦਾ ਹੈ",
+ "Today": "ਅੱਜ",
+ "Partly working": "ਕੁਝ ਹੱਦ ਤੱਕ ਚੱਲਦਾ ਹੈ",
+ "Working": "ਚੱਲਦਾ ਹੈ",
+ "Planned": "ਯੋਜਨਾ ਵਿੱਚ",
+ "What it does and will do": "ਇਹ ਕੀ ਕਰਦਾ ਹੈ ਅਤੇ ਕੀ ਕਰੇਗਾ",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>ਚੱਲਦਾ ਹੈ:</strong> ਇਸ ਲਈ ਜਿੰਨੇ ਹਿੱਸਿਆਂ ਦੀ ਯੋਜਨਾ ਸੀ, ਉਹ ਸਾਰੇ ਆਪਣਾ ਕੰਮ ਕਰਦੇ ਹਨ। <strong>ਕੁਝ ਹੱਦ ਤੱਕ ਚੱਲਦਾ ਹੈ:</strong> ਕੁਝ ਹਿੱਸੇ ਆਪਣਾ ਕੰਮ ਕਰਦੇ ਹਨ, ਜਾਂ ਉਨ੍ਹਾਂ ’ਤੇ ਕੰਮ ਹੁਣੇ ਸ਼ੁਰੂ ਹੋਇਆ ਹੈ। <strong>ਯੋਜਨਾ ਵਿੱਚ:</strong> ਅਜੇ ਕੁਝ ਵੀ ਨਹੀਂ ਚੱਲਦਾ। ਗਿਣਤੀ ਦੱਸਦੀ ਹੈ ਕਿ ਉਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿੰਨੇ ਹਿੱਸੇ ਚੱਲਦੇ ਹਨ। ਇੱਕ ਪ੍ਰੋਗਰਾਮ ਇਸਨੂੰ ਸਥਿਤੀ ਰਿਪੋਰਟ ਤੋਂ ਲੈਂਦਾ ਹੈ। ਵੇਰਵਾ ਵੇਖਣ ਲਈ ਕੋਈ ਸ਼ਬਦ ਚੁਣੋ।"
 }

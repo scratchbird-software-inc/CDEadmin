@@ -9,7 +9,8 @@ A tag with a bare ``t`` holds one translatable text; ``t-alt`` and the like mark
 English words, so changing them makes its translations missing until they are done again. Links are ``<a1>`` in the language files.
 
 ``website/status/`` is the status report. tools/status_report writes its pages through ``report_page`` below; this program only renews the frame
-around them. No other page states how far the program is: such a statement would grow old, and the report is made again from the code.
+around them. No other page states by hand how far the program is: such a statement would grow old. The module pages mark each feature as working,
+partly working or planned (owner, 1 January 2027); ``state`` below counts that from the figures of the report, so it is never older than the report.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import json
 import re
 import struct
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -35,8 +37,11 @@ BLOB = REPO + '/blob/master/'
 NOTATION = 'https://scratchbird-software-inc.github.io/ScratchBird-Notation/'
 REPORT = 'status/index.html'
 CHECKED = '1 January 2027'          # when a person or an AI last read these pages through
+MODULES = [('data-engine-manager', 'Data &amp; Engine Manager'), ('analytics', 'Analytics'), ('data-developer', 'Data Developer'), ('reporting', 'Reporting'), ('design-planning', 'Design &amp; Planning'),
+           ('project-manager', 'Project Manager'), ('health-reporter', 'Health Reporter'), ('user-dashboard', 'User Dashboard')]
+STATES = {'working': 'Working', 'partly': 'Partly working', 'planned': 'Planned'}
 # A menu, or a page that stands in the menu line by itself
-MENUS = [('Explore', [('tour.html', 'Pictures'), ('built-from-experience.html', 'Built from experience'), ('modules.html', 'Modules'), ('how-it-fits-together.html', 'How it fits together'), ('what-you-could-do.html', 'What you could do with it'), ('engines.html', 'Databases')]),
+MENUS = [('Explore', [('tour.html', 'Pictures'), ('built-from-experience.html', 'Built from experience'), ('modules.html', 'Modules'), *[(m + '.html', t, 'sub') for m, t in MODULES], ('how-it-fits-together.html', 'How it fits together'), ('what-you-could-do.html', 'What you could do with it'), ('engines.html', 'Databases')]),
          ('Learn', [('who-is-it-for.html', 'Who it is for'), ('start.html', 'Getting started'), (WIKI, 'Wiki'), ('faq.html', 'Questions and answers')]),
          ('Status report', REPORT),
          ('Project', [('whats-in-alpha-0-4.html', 'What is in Alpha 0.4'), ('engineering.html', 'How we build it'), (REPO, 'Source code'), ('projects.html', 'Associated projects'), ('license.html', 'Licence')])]
@@ -111,9 +116,9 @@ def logo(name: str) -> str:
 
 def frame(name: str, meta: dict, body: str, checked: str = '<p t>Page checked on {date}.</p>') -> str:
     """The header, the menus and the footer around a page."""
-    def item(to, label):
-        return '<a href="%s"%s t>%s</a>' % (to, ' aria-current="page"' if to == name else '', label)
-    menus = ''.join(item(items, title) if isinstance(items, str) else '<details%s><summary t>%s</summary><div class="menu">%s</div></details>' % (' class="here"' if any(to in (name, meta.get('parent')) for to, _ in items) else '', title, ''.join(item(*i) for i in items))
+    def item(to, label, kind=''):
+        return '<a href="%s"%s%s t>%s</a>' % (to, ' class="%s"' % kind if kind else '', ' aria-current="page"' if to == name else '', label)
+    menus = ''.join(item(items, title) if isinstance(items, str) else '<details%s><summary t>%s</summary><div class="menu">%s</div></details>' % (' class="here"' if any(to in (name, meta.get('parent')) for to, *_ in items) else '', title, ''.join(item(*i) for i in items))
                     for title, items in MENUS)
     themes = ''.join('<option value="%s" t>%s</option>' % i for i in THEMES.items())
     languages = '<option value="en">English</option>' + ''.join('<option value="%s" lang="%s">%s</option>' % (c, c, n) for c, n in LANGUAGES.items())
@@ -170,6 +175,28 @@ def reframed(old: str, texts: Texts, links: dict) -> str:
     return report_page(html.unescape(re.search(r'<title>(.*?) · ScratchBird Studio</title>', old, re.S)[1]), part('report'), part('made'), texts, links)
 
 
+def state(module: str, parts: str) -> str:
+    """The mark of one feature, from the figures of the status report. ``parts`` names what the feature is made of: ``area: group, dialog; area``; an area by
+    itself means all of it, and nothing at all means a feature that has no work area yet."""
+    areas = {a['id']: a for a in next(m for m in report()['modules'] if m['id'] == module.replace('-', '_'))['areas']}
+    lines, page = [], module
+    for n, part in enumerate(p.strip() for p in parts.split(';') if p.strip()):
+        area, _, names = part.partition(':')
+        have, names = areas[area.strip()]['lines'], [x.strip() for x in names.split(',') if x.strip()]
+        for lost in set(names) - {line['title'] for line in have}:
+            raise SystemExit('%s: the status report has no "%s" in %s' % (module, lost, area))
+        lines += [line for line in have if not names or line['title'] in names]
+        page = page if n else '%s-%s' % (module, area.strip())
+    accepted, working, partly = (sum(line[key] for line in lines) for key in ('accepted', 'working', 'partly'))
+    found = 'planned' if not working + partly else 'working' if working == accepted else 'partly'
+    return '<td><a class="state %s" href="status/%s.html"><span t>%s</span>%s</a></td>' % (found, page, STATES[found], ' <small>%d / %d</small>' % (working, accepted) if accepted else '')
+
+
+@lru_cache(maxsize=1)
+def report() -> dict:
+    return json.loads((SITE / 'status/resources/status.json').read_text(encoding='utf-8'))
+
+
 def picture(m) -> str:
     """``@@picture name | what it shows (alt) | caption@@``"""
     name, alt, caption = [x.strip() for x in m[1].split('|')]
@@ -196,6 +223,7 @@ def make() -> tuple[dict[str, str], Texts, dict[str, list[str]]]:
         meta = dict(line.split(': ', 1) for line in re.match(r'<!--\n(.*?)\n-->', source, re.S)[1].split('\n'))
         body = source.partition('-->')[2]
         body = re.sub(r'@@picture (.*?)@@', picture, body, flags=re.S)
+        body = re.sub(r'<tr parts="([^"]*)">(.*?)</tr>', lambda m: '<tr>%s%s</tr>' % (m[2], state(path.stem, m[1])), body, flags=re.S)
         body = re.sub(r'@@diagram (.*?)@@', diagram, body, flags=re.S)
         body = re.sub(r'@@logo (\w+)@@', lambda m: logo(m[1]), body)
         body = re.sub(r'@@(\w+)@@', lambda m: values[m[1]], body)

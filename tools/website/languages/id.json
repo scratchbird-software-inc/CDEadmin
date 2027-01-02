@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "Proyek terkait · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "Format teks untuk diagram, dengan penampil, perancang, dan pemverifikasi gratis. Dulu namanya Diagram Design Notation (DDN). Studio memakainya untuk diagramnya.",
  "Its website": "Situs webnya",
- "How far it is": "Sejauh mana kemajuannya",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "Apa yang berfungsi di ScratchBird Studio, apa yang setengah jadi, dan apa yang belum ada. Dibuat oleh sebuah program dari kode dan pengujiannya.",
  "The status report is in English only.": "Laporan status hanya tersedia dalam bahasa Inggris.",
  "Pictures · ScratchBird Studio": "Gambar · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "Cara kami membuatnya",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>Perangkat lunak prarilis · Ditujukan untuk evaluasi dan pengujian · Bukan untuk penggunaan produksi</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "Kumpulkan data dari satu atau beberapa basis data, lalu tampilkan sebagai grafik, tabel, dan dasbor yang menjawab sebuah pertanyaan.",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "Halaman ini menjelaskan tujuannya. Sebagian sudah berfungsi hari ini, sebagian setengah jadi, dan sebagian baru direncanakan.",
- "See how far this module is": "Lihat sejauh mana kemajuan modul ini",
  "What it is for": "Kegunaannya",
  "What it is meant to do": "Kemampuan yang dituju",
  "Often called": "Istilah yang lazim",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "Satu contoh: tabel dengan banyak kolom. Studio dapat menampilkan baris yang sama dengan empat cara. Pilih salah satu untuk melihatnya.",
  "More ideas like this": "Gagasan lain seperti ini",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>Tabel dan formulir bersama.</strong> Baris yang sedang Anda pilih terbuka sebagai formulir.",
- "A table in which the first row is open as a form": "Tabel dengan baris pertama terbuka sebagai formulir"
+ "A table in which the first row is open as a form": "Tabel dengan baris pertama terbuka sebagai formulir",
+ "This page describes the goal. The column “Today” says how far each part is.": "Halaman ini menjelaskan tujuannya. Kolom “Hari ini” menunjukkan sejauh mana kemajuan setiap bagian.",
+ "What works today": "Yang berfungsi hari ini",
+ "Today": "Hari ini",
+ "Partly working": "Berfungsi sebagian",
+ "Working": "Berfungsi",
+ "Planned": "Direncanakan",
+ "What it does and will do": "Apa yang dilakukannya sekarang dan nanti",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>Berfungsi:</strong> semua bagian yang kami rencanakan sudah menjalankan tugasnya. <strong>Berfungsi sebagian:</strong> sebagian sudah, atau baru mulai dikerjakan. <strong>Direncanakan:</strong> belum ada yang berfungsi. Angkanya menunjukkan berapa dari bagian itu yang berfungsi. Sebuah program mengambilnya dari laporan status. Pilih sebuah kata untuk melihat perinciannya."
 }

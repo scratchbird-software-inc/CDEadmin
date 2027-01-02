@@ -6,18 +6,19 @@ parent: modules.html
 -->
 <p class="place"><a href="modules.html" t>The modules</a></p><h1 t>Design &amp; Planning</h1>
 <p class="lead" t>Think about a database before you build it, and describe the ones you have.</p>
-<p t>This page describes the goal. Some of it works today, some is half done and some is only planned.</p>
-<div class="ctas"><a class="cta main" href="status/design-planning.html" t>See how far this module is</a></div>
+<p t>This page describes the goal. The column “Today” says how far each part is.</p>
+<div class="ctas"><a class="cta main" href="status/design-planning.html" t>What works today</a></div>
 <section><h2 t>What it is for</h2>
-<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th></tr></thead><tbody>
-<tr><td t><strong>Model a database.</strong> Begin with names on a sketch, add types and keys, and end with a design for one kind of database.</td><td t>Data modelling, ER diagrams</td></tr>
-<tr><td t><strong>Start from what exists.</strong> Read a live database or a script into a diagram.</td><td t>Reverse engineering</td></tr>
-<tr><td t><strong>Turn a design into a change.</strong> Compare the design with the database, choose what to carry over, and get a script to review.</td><td t>Forward engineering, schema comparison</td></tr>
-<tr><td t><strong>Describe your data.</strong> Say what each table and column means, who owns it and how sensitive it is.</td><td t>Data dictionary, data catalogue</td></tr>
-<tr><td t><strong>Design cubes.</strong> Set up measures, dimensions and the totals worth keeping ready.</td><td t>OLAP, dimensional modelling</td></tr>
-<tr><td t><strong>Draw systems.</strong> Computers, services and databases, and how they are connected.</td><td t>Architecture diagrams, deployment diagrams</td></tr>
-<tr><td t><strong>Sketch and write.</strong> Whiteboards, mind maps, documents, and outlines of screens linked to the data they show.</td><td t>Wireframes, technical documentation</td></tr>
-</tbody></table></div></section>
+<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th><th t>Today</th></tr></thead><tbody>
+<tr parts="model-designer: Add, Level, New model, Generate, Data type map"><td t><strong>Model a database.</strong> Begin with names on a sketch, add types and keys, and end with a design for one kind of database.</td><td t>Data modelling, ER diagrams</td></tr>
+<tr parts="model-designer: Reverse"><td t><strong>Start from what exists.</strong> Read a live database or a script into a diagram.</td><td t>Reverse engineering</td></tr>
+<tr parts="compare-and-change-plan"><td t><strong>Turn a design into a change.</strong> Compare the design with the database, choose what to carry over, and get a script to review.</td><td t>Forward engineering, schema comparison</td></tr>
+<tr parts="data-dictionary"><td t><strong>Describe your data.</strong> Say what each table and column means, who owns it and how sensitive it is.</td><td t>Data dictionary, data catalogue</td></tr>
+<tr parts="cube-designer"><td t><strong>Design cubes.</strong> Set up measures, dimensions and the totals worth keeping ready.</td><td t>OLAP, dimensional modelling</td></tr>
+<tr parts="landscape"><td t><strong>Draw systems.</strong> Computers, services and databases, and how they are connected.</td><td t>Architecture diagrams, deployment diagrams</td></tr>
+<tr parts="whiteboard; mind-map; document; screen-mesh-designer"><td t><strong>Sketch and write.</strong> Whiteboards, mind maps, documents, and outlines of screens linked to the data they show.</td><td t>Wireframes, technical documentation</td></tr>
+</tbody></table></div>
+<p class="small" t><strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.</p></section>
 <section><h2 t>What it looks like</h2>
 <div class="shots">
 @@picture 31-erd-frappe-books | A diagram of tables and their relations | <strong>Draw a database.</strong> Tables read from a SQLite sample database, with the links of the sales invoice picked out.@@

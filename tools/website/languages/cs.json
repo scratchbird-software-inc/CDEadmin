@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "Související projekty · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "Textový formát pro diagramy s bezplatnými nástroji k prohlížení, navrhování a ověřování. Dříve se jmenoval Diagram Design Notation (DDN). Studio ho používá pro své diagramy.",
  "Its website": "Jeho web",
- "How far it is": "Jak daleko jsme",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "Co ve ScratchBird Studio funguje, co je napůl hotové a co chybí. Zprávu sestavuje program z kódu a jeho testů.",
  "The status report is in English only.": "Zpráva o stavu prací je jen v angličtině.",
  "Pictures · ScratchBird Studio": "Obrázky · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "Jak to vyvíjíme",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>Předběžná verze softwaru · Určeno k hodnocení a testování · Není určeno pro produkční použití</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "Shromážděte data z jedné nebo více databází a ukažte je jako grafy, tabulky a nástěnky, které odpovídají na otázku.",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "Tato stránka popisuje cíl. Něco z toho dnes funguje, něco je napůl hotové a něco je zatím jen v plánu.",
- "See how far this module is": "Podívat se, jak daleko je tento modul",
  "What it is for": "K čemu je",
  "What it is meant to do": "Co má umět",
  "Often called": "Běžně se tomu říká",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "Jeden příklad: tabulka s mnoha sloupci. Studio umí tytéž řádky ukázat čtyřmi způsoby. Vyberte jeden a uvidíte ho.",
  "More ideas like this": "Další podobné nápady",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>Tabulka a formulář společně.</strong> Řádek, na kterém jste, se otevře jako formulář.",
- "A table in which the first row is open as a form": "Tabulka, ve které je první řádek otevřený jako formulář"
+ "A table in which the first row is open as a form": "Tabulka, ve které je první řádek otevřený jako formulář",
+ "This page describes the goal. The column “Today” says how far each part is.": "Tato stránka popisuje cíl. Sloupec „Dnes“ říká, jak daleko je každá část.",
+ "What works today": "Co funguje dnes",
+ "Today": "Dnes",
+ "Partly working": "Funguje částečně",
+ "Working": "Funguje",
+ "Planned": "Plánuje se",
+ "What it does and will do": "Co dělá a co bude dělat",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>Funguje:</strong> všechny části, které jsme naplánovali, dělají svou práci. <strong>Funguje částečně:</strong> některé části ji dělají, nebo jsou teprve rozpracované. <strong>Plánuje se:</strong> zatím nefunguje nic. Čísla říkají, kolik z těchto částí funguje. Program je bere ze zprávy o stavu prací. Podrobnosti zobrazíte výběrem slova."
 }

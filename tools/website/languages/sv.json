@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "Närstående projekt · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "Ett textformat för diagram, med gratis verktyg för att visa, utforma och kontrollera dem. Det hette tidigare Diagram Design Notation (DDN). Studio använder det för sina diagram.",
  "Its website": "Dess webbplats",
- "How far it is": "Hur långt det har kommit",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "Vad som fungerar i ScratchBird Studio, vad som är halvfärdigt och vad som saknas. Gjord av ett program utifrån koden och dess tester.",
  "The status report is in English only.": "Lägesrapporten finns bara på engelska.",
  "Pictures · ScratchBird Studio": "Bilder · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "Så bygger vi det",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>Förhandsversion · Avsedd för utvärdering och testning · Inte för produktionsbruk</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "Samla data från en eller flera databaser och visa dem som diagram, tabeller och instrumentpaneler som besvarar en fråga.",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "Den här sidan beskriver målet. En del av det fungerar i dag, en del är halvfärdigt och en del är bara planerat.",
- "See how far this module is": "Se hur långt den här modulen har kommit",
  "What it is for": "Vad den är till för",
  "What it is meant to do": "Vad den är tänkt att göra",
  "Often called": "Kallas ofta",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "Ett exempel: en tabell med många kolumner. Studio kan visa samma rader på fyra sätt. Välj ett för att se det.",
  "More ideas like this": "Fler idéer av det här slaget",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>Tabell och formulär tillsammans.</strong> Raden du står på öppnas som ett formulär.",
- "A table in which the first row is open as a form": "En tabell där den första raden är öppen som ett formulär"
+ "A table in which the first row is open as a form": "En tabell där den första raden är öppen som ett formulär",
+ "This page describes the goal. The column “Today” says how far each part is.": "Den här sidan beskriver målet. Kolumnen ”I dag” säger hur långt varje del har kommit.",
+ "What works today": "Vad som fungerar i dag",
+ "Today": "I dag",
+ "Partly working": "Fungerar delvis",
+ "Working": "Fungerar",
+ "Planned": "Planerat",
+ "What it does and will do": "Vad den gör och ska göra",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>Fungerar:</strong> alla delar som vi har planerat gör sitt jobb. <strong>Fungerar delvis:</strong> några delar gör det, eller är bara påbörjade. <strong>Planerat:</strong> ingenting fungerar ännu. Siffrorna säger hur många av delarna som fungerar. Ett program hämtar dem från lägesrapporten. Välj ett ord för att se detaljerna."
 }

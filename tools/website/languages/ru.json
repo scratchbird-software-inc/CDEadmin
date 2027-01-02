@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "Связанные проекты · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "Текстовый формат для схем с бесплатными программами для просмотра, проектирования и проверки. Раньше он назывался Diagram Design Notation (DDN). Studio использует его для своих схем.",
  "Its website": "Его сайт",
- "How far it is": "Что уже сделано",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "Что работает в ScratchBird Studio, что сделано наполовину и чего не хватает. Отчёт составляет программа по коду и его тестам.",
  "The status report is in English only.": "Отчёт о состоянии есть только на английском языке.",
  "Pictures · ScratchBird Studio": "Снимки экрана · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "Как мы её создаём",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>Предварительная версия · Предназначена для оценки и тестирования · Не для промышленной эксплуатации</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "Соберите данные из одной или нескольких баз и покажите их в виде диаграмм, таблиц и дашбордов, которые отвечают на вопрос.",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "Эта страница описывает цель. Что-то из этого работает сегодня, что-то сделано наполовину, а что-то только запланировано.",
- "See how far this module is": "Посмотреть, насколько готов этот модуль",
  "What it is for": "Для чего он нужен",
  "What it is meant to do": "Что он должен уметь",
  "Often called": "Как это обычно называют",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "Один пример: таблица со многими столбцами. Studio может показать одни и те же строки четырьмя способами. Выберите один из них, чтобы посмотреть.",
  "More ideas like this": "Другие подобные идеи",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>Таблица и форма вместе.</strong> Текущая строка открывается в виде формы.",
- "A table in which the first row is open as a form": "Таблица, в которой первая строка открыта в виде формы"
+ "A table in which the first row is open as a form": "Таблица, в которой первая строка открыта в виде формы",
+ "This page describes the goal. The column “Today” says how far each part is.": "Эта страница описывает цель. Столбец «Сегодня» показывает, насколько готова каждая часть.",
+ "What works today": "Что работает сегодня",
+ "Today": "Сегодня",
+ "Partly working": "Работает частично",
+ "Working": "Работает",
+ "Planned": "Запланировано",
+ "What it does and will do": "Что он делает и что будет делать",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>Работает:</strong> все запланированные части выполняют свою задачу. <strong>Работает частично:</strong> некоторые части её выполняют или только начаты. <strong>Запланировано:</strong> пока ничего не работает. Числа показывают, сколько из этих частей работает. Программа берёт их из отчёта о состоянии. Выберите слово, чтобы увидеть подробности."
 }

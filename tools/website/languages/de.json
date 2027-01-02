@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "Verwandte Projekte · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "Ein Textformat für Diagramme, mit kostenlosen Werkzeugen zum Anzeigen, Entwerfen und Prüfen. Es hieß früher Diagram Design Notation (DDN). Studio verwendet es für seine Diagramme.",
  "Its website": "Zur Website",
- "How far it is": "Wie weit wir sind",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "Was in ScratchBird Studio funktioniert, was halb fertig ist und was fehlt. Von einem Programm aus dem Code und seinen Tests erstellt.",
  "The status report is in English only.": "Den Statusbericht gibt es nur auf Englisch.",
  "Pictures · ScratchBird Studio": "Bilder · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "Wie wir es bauen",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>Vorabversion · Nur zur Evaluierung und zum Testen · Nicht für den Produktiveinsatz</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "Daten aus einer oder mehreren Datenbanken sammeln und als Diagramme, Tabellen und Dashboards zeigen, die eine Frage beantworten.",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "Diese Seite beschreibt das Ziel. Manches davon funktioniert heute, manches ist halb fertig, und manches ist erst geplant.",
- "See how far this module is": "Sehen, wie weit dieses Modul ist",
  "What it is for": "Wofür es da ist",
  "What it is meant to do": "Was es können soll",
  "Often called": "Übliche Bezeichnungen",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "Ein Beispiel: eine Tabelle mit vielen Spalten. Studio kann dieselben Zeilen auf vier Arten zeigen. Wählen Sie eine, um sie zu sehen.",
  "More ideas like this": "Weitere Ideen dieser Art",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>Tabelle und Formular zusammen.</strong> Die Zeile, auf der Sie stehen, öffnet sich als Formular.",
- "A table in which the first row is open as a form": "Eine Tabelle, in der die erste Zeile als Formular geöffnet ist"
+ "A table in which the first row is open as a form": "Eine Tabelle, in der die erste Zeile als Formular geöffnet ist",
+ "This page describes the goal. The column “Today” says how far each part is.": "Diese Seite beschreibt das Ziel. Die Spalte „Heute“ sagt, wie weit jeder Teil ist.",
+ "What works today": "Was heute funktioniert",
+ "Today": "Heute",
+ "Partly working": "Funktioniert teilweise",
+ "Working": "Funktioniert",
+ "Planned": "Geplant",
+ "What it does and will do": "Was es kann und können soll",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>Funktioniert:</strong> Alle Teile, die wir dafür geplant haben, tun ihre Arbeit. <strong>Funktioniert teilweise:</strong> Einige Teile tun sie oder sind erst angefangen. <strong>Geplant:</strong> Noch funktioniert nichts. Die Zahlen sagen, wie viele dieser Teile funktionieren. Ein Programm übernimmt sie aus dem Statusbericht. Wählen Sie ein Wort, um die Einzelheiten zu sehen."
 }

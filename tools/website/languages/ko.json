@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "관련 프로젝트 · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "다이어그램을 위한 텍스트 형식으로, 무료 뷰어, 디자이너, 검증 도구가 있습니다. 예전 이름은 Diagram Design Notation(DDN)이었습니다. Studio는 다이어그램에 이 형식을 씁니다.",
  "Its website": "웹사이트",
- "How far it is": "어디까지 왔나",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "ScratchBird Studio에서 되는 것, 반쯤 된 것, 없는 것. 프로그램이 코드와 그 테스트를 바탕으로 만듭니다.",
  "The status report is in English only.": "진행 상황 보고서는 영어로만 제공됩니다.",
  "Pictures · ScratchBird Studio": "화면 사진 · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "개발 방식",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>사전 출시 소프트웨어 · 평가 및 테스트용 · 프로덕션 환경에서 사용 금지</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "하나 이상의 데이터베이스에서 데이터를 모아, 질문에 답하는 차트, 표, 대시보드로 보여 줍니다.",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "이 페이지는 목표를 설명합니다. 지금 되는 것도 있고, 반쯤 된 것도 있고, 계획만 있는 것도 있습니다.",
- "See how far this module is": "이 모듈이 어디까지 왔는지 보기",
  "What it is for": "무엇을 위한 것인가",
  "What it is meant to do": "하려는 일",
  "Often called": "흔히 부르는 이름",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "한 가지 예로, 열이 많은 테이블이 있습니다. Studio는 같은 행을 네 가지 방식으로 보여 줄 수 있습니다. 하나를 고르면 그 모습을 볼 수 있습니다.",
  "More ideas like this": "이런 아이디어 더 보기",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>표와 양식을 함께 보기.</strong> 현재 행이 양식으로 열립니다.",
- "A table in which the first row is open as a form": "첫 번째 행이 양식으로 열려 있는 표"
+ "A table in which the first row is open as a form": "첫 번째 행이 양식으로 열려 있는 표",
+ "This page describes the goal. The column “Today” says how far each part is.": "이 페이지는 목표를 설명합니다. “현재” 열은 각 부분이 어디까지 왔는지 알려 줍니다.",
+ "What works today": "지금 되는 것",
+ "Today": "현재",
+ "Partly working": "일부 작동",
+ "Working": "작동",
+ "Planned": "계획됨",
+ "What it does and will do": "지금 하는 일과 앞으로 할 일",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>작동:</strong> 계획한 부분이 모두 제 역할을 합니다. <strong>일부 작동:</strong> 일부가 제 역할을 하거나, 이제 막 만들기 시작했습니다. <strong>계획됨:</strong> 아직 아무것도 작동하지 않습니다. 숫자는 그 부분들 가운데 몇 개가 작동하는지 알려 줍니다. 프로그램이 진행 상황 보고서에서 가져옵니다. 단어를 선택하면 자세한 내용을 볼 수 있습니다."
 }

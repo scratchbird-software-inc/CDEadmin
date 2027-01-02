@@ -135,7 +135,6 @@
  "Associated projects · ScratchBird Studio": "関連プロジェクト · ScratchBird Studio",
  "A text format for diagrams, with a free viewer, designer and verifier. It was called Diagram Design Notation (DDN). Studio uses it for its diagrams.": "図のためのテキスト形式で、無料のビューアー、デザイナー、検証ツールがあります。以前の名前は Diagram Design Notation (DDN) です。Studio は図にこの形式を使っています。",
  "Its website": "ウェブサイト",
- "How far it is": "どこまで進んでいるか",
  "What works in ScratchBird Studio, what is half done and what is missing. Made from the code and its tests by a program.": "ScratchBird Studio で動くもの、半分できたもの、まだないもの。コードとそのテストからプログラムが作成しています。",
  "The status report is in English only.": "進み具合の報告は英語のみです。",
  "Pictures · ScratchBird Studio": "画面写真 · ScratchBird Studio",
@@ -344,8 +343,6 @@
  "How we build it": "開発の進め方",
  "<a1>Pre-release software · Intended for evaluation and testing · Not for production use</a>": "<a1>プレリリース版ソフトウェア · 評価およびテスト用 · 本番環境では使用しないでください</a>",
  "Collect data from one or more databases, and show it as charts, tables and dashboards that answer a question.": "1 つまたは複数のデータベースからデータを集め、問いに答えるグラフ、表、ダッシュボードとして見せます。",
- "This page describes the goal. Some of it works today, some is half done and some is only planned.": "このページで説明しているのは、目指している姿です。今動くものもあれば、半分できたもの、まだ計画だけのものもあります。",
- "See how far this module is": "このモジュールの進み具合を見る",
  "What it is for": "何のためのものか",
  "What it is meant to do": "できるようにしたいこと",
  "Often called": "一般的な呼び名",
@@ -688,5 +685,13 @@
  "One example: a table with many columns. Studio can show the same rows in four ways. Choose one to see it.": "一例として、列の多いテーブルがあります。Studio では、同じ行を 4 通りの方法で表示できます。1 つ選ぶと、その表示が見られます。",
  "More ideas like this": "このような工夫をもっと見る",
  "<strong>Table and form together.</strong> The row you are on opens as a form.": "<strong>表とフォームを一緒に表示する。</strong>今いる行がフォームとして開きます。",
- "A table in which the first row is open as a form": "最初の行をフォームとして開いた表"
+ "A table in which the first row is open as a form": "最初の行をフォームとして開いた表",
+ "This page describes the goal. The column “Today” says how far each part is.": "このページで説明しているのは、目指している姿です。「現在」の列は、それぞれがどこまで進んでいるかを示します。",
+ "What works today": "今動くもの",
+ "Today": "現在",
+ "Partly working": "一部が動く",
+ "Working": "動く",
+ "Planned": "計画中",
+ "What it does and will do": "できることと、これからできるようになること",
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>動く：</strong>計画した部分がすべて役目を果たしています。<strong>一部が動く：</strong>一部が役目を果たしているか、作り始めたばかりです。<strong>計画中：</strong>まだ何も動きません。数字は、そのうちいくつの部分が動くかを示します。プログラムが進み具合の報告から取り込んでいます。言葉を選ぶと詳しい内容が見られます。"
 }

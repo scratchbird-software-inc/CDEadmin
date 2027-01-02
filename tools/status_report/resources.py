@@ -58,11 +58,23 @@ def figures(modules: list[dict], past: dict, snapshots: list[dict], made: dict) 
     def control(item: dict, starts: dict) -> dict:
         return {'id': item['id'], 'name': item['label'], 'requirement': item.get('requirement'), 'complexity': item['complexity'], 'weight': sr.weight_of(item), 'state': item['state'],
                 'elements': item.get('elements'), 'proven_by_tests': item['tested'], 'seen': item.get('seen'), 'note': item.get('note'), 'code_complete_since': starts.get(item['id'])}
+
+    def parts_of(line: dict, area: dict) -> dict:
+        """How many accepted parts a group or dialog has, and how many do their job or some of it. The module pages of the website are marked from this."""
+        if line['kind'] == 'group':
+            totals = sr.count(line['items'])
+        elif line['kind'] == 'dialog':
+            totals = next(d for d in area['dialogs'] if d['id'] == line['id'])['totals']
+        else:
+            use = next(u for u in area['uses'] if u['shared']['id'] == line['id'])
+            totals = use['shared']['totals'] if use['state'] == 'working' else {**use['shared']['totals'], 'working': 0}
+        return {key: totals[key] for key in ('accepted', 'working', 'partly')}
     out = []
     for m in modules:
         here = past[m['meta']['id']]
         out.append({'id': m['meta']['id'], 'title': m['meta']['title'], 'summary': m['meta']['summary'], 'stage': m['stage'], 'percent': m['percent'], 'totals': m['totals'],
                     'areas': [{'id': a['id'], 'title': a['title'], 'stage': a['stage'], 'percent': a['percent'], 'weight': a['weight'], 'needs': [d['on'] for d in a.get('depends_on', [])],
+                               'lines': [{'title': line['title'], 'kind': line['kind'], **parts_of(line, a)} for line in a.get('lines', [])],
                                'controls': [control(c, here['since']) for c in a['controls'] if c['state'] != 'proposed']} for a in m['areas']],
                     'history': {'basis': 'Reconstructed from Git: the day all the code and tests of a control were first there. It does not say the control worked on that day.', 'days': here['days'], 'spans': here['spans']},
                     'forecast': here['forecast'] and {**here['forecast'], 'unit': 'hours of active work seen in commits', 'covers': 'only the jobs of controls that are partly done or missing; not icon bars, repairs, live-server tests, translation or a person\'s acceptance'}})

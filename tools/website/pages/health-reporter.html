@@ -6,19 +6,20 @@ parent: modules.html
 -->
 <p class="place"><a href="modules.html" t>The modules</a></p><h1 t>Health Reporter</h1>
 <p class="lead" t>Watch computers, services and databases, and tell the right person when something is wrong.</p>
-<p t>This page describes the goal. Some of it works today, some is half done and some is only planned.</p>
-<div class="ctas"><a class="cta main" href="status/health-reporter.html" t>See how far this module is</a></div>
+<p t>This page describes the goal. The column “Today” says how far each part is.</p>
+<div class="ctas"><a class="cta main" href="status/health-reporter.html" t>What works today</a></div>
 <section><h2 t>What it is for</h2>
-<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th></tr></thead><tbody>
-<tr><td t><strong>Check computers and services.</strong> Run checks at set times, and keep the result of each one.</td><td t>Infrastructure monitoring</td></tr>
-<tr><td t><strong>See what is wrong now.</strong> Problems first, the worst at the top. What could not be checked is shown as unknown, never as good.</td><td t>Status dashboard</td></tr>
-<tr><td t><strong>Tell the right person.</strong> Contacts, hours and steps for when nobody answers.</td><td t>Alerting, escalation</td></tr>
-<tr><td t><strong>Plan quiet times.</strong> Say when a computer is down on purpose, so that nobody is called.</td><td t>Maintenance windows, scheduled downtime</td></tr>
-<tr><td t><strong>See what depends on what.</strong> Which services fail when one router does, and where each computer stands.</td><td t>Dependency mapping, topology</td></tr>
-<tr><td t><strong>Show how reliable it was.</strong> Availability, alerts and trends over a period.</td><td t>Availability reporting, SLA reporting</td></tr>
-<tr><td t><strong>Use the checks you already have.</strong> Read a Nagios configuration, and write one.</td><td t>Nagios import and export</td></tr>
-<tr><td t><strong>Follow one request through many services.</strong> See where the time went.</td><td t>Distributed tracing, OpenTelemetry</td></tr>
-</tbody></table></div></section>
+<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th><th t>Today</th></tr></thead><tbody>
+<tr parts="engine; configure: Add, Edit, Commands, Host, Service, Command"><td t><strong>Check computers and services.</strong> Run checks at set times, and keep the result of each one.</td><td t>Infrastructure monitoring</td></tr>
+<tr parts="status"><td t><strong>See what is wrong now.</strong> Problems first, the worst at the top. What could not be checked is shown as unknown, never as good.</td><td t>Status dashboard</td></tr>
+<tr parts="configure: Contacts, Times, Escalation, Contact, Time period"><td t><strong>Tell the right person.</strong> Contacts, hours and steps for when nobody answers.</td><td t>Alerting, escalation</td></tr>
+<tr parts="control: Schedule, Type, Schedule downtime"><td t><strong>Plan quiet times.</strong> Say when a computer is down on purpose, so that nobody is called.</td><td t>Maintenance windows, scheduled downtime</td></tr>
+<tr parts="status-map; containment-hierarchy"><td t><strong>See what depends on what.</strong> Which services fail when one router does, and where each computer stands.</td><td t>Dependency mapping, topology</td></tr>
+<tr parts="reports"><td t><strong>Show how reliable it was.</strong> Availability, alerts and trends over a period.</td><td t>Availability reporting, SLA reporting</td></tr>
+<tr parts="import-and-export"><td t><strong>Use the checks you already have.</strong> Read a Nagios configuration, and write one.</td><td t>Nagios import and export</td></tr>
+<tr parts="tracing"><td t><strong>Follow one request through many services.</strong> See where the time went.</td><td t>Distributed tracing, OpenTelemetry</td></tr>
+</tbody></table></div>
+<p class="small" t><strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.</p></section>
 <section><h2 t>What it looks like</h2>
 <div class="shots">
 @@picture 81-monitored-computers | A list of five computers that have not been checked yet | <strong>Computers to watch.</strong> Read from a made-up Nagios configuration. They were not checked yet, and the list says so.@@

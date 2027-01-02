@@ -6,20 +6,21 @@ parent: modules.html
 -->
 <p class="place"><a href="modules.html" t>The modules</a></p><h1 t>Data Developer</h1>
 <p class="lead" t>Change databases safely, move data between them, and keep a record of both.</p>
-<p t>This page describes the goal. Some of it works today, some is half done and some is only planned.</p>
-<div class="ctas"><a class="cta main" href="status/data-developer.html" t>See how far this module is</a></div>
+<p t>This page describes the goal. The column “Today” says how far each part is.</p>
+<div class="ctas"><a class="cta main" href="status/data-developer.html" t>What works today</a></div>
 <section><h2 t>What it is for</h2>
-<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th></tr></thead><tbody>
-<tr><td t><strong>Compare structures.</strong> See how two databases, or a database and a set of files, differ.</td><td t>Schema comparison</td></tr>
-<tr><td t><strong>Manage database changes.</strong> Turn the differences into a numbered script, review it, run it, and check that the database is as you expect.</td><td t>Database DevOps, schema migration</td></tr>
-<tr><td t><strong>Track changes.</strong> Keep the structure of a database as text files in Git, with branches, history and comparison.</td><td t>Version control</td></tr>
-<tr><td t><strong>Move and transform data.</strong> Import and export files, copy tables, and build steps that filter, join and reshape rows on the way.</td><td t>ETL and ELT, data pipelines</td></tr>
-<tr><td t><strong>Follow changes in the data.</strong> Record which rows were added, changed or deleted, so that another program can use the changes.</td><td t>Change data capture (CDC)</td></tr>
-<tr><td t><strong>Prepare test data.</strong> Fill tables with made-up rows that fit their columns.</td><td t>Synthetic data generation</td></tr>
-<tr><td t><strong>Protect personal information.</strong> Copy a database with names and other personal details replaced. A report says which columns were copied as they are.</td><td t>Data masking</td></tr>
-<tr><td t><strong>See where data comes from.</strong> Trace a column back to its source, and see what depends on it.</td><td t>Data lineage, impact analysis</td></tr>
-<tr><td t><strong>Move to another kind of database.</strong> Convert types and structure on the way, and say what cannot be carried over. This is planned for after Alpha 0.4.</td><td t>Heterogeneous migration</td></tr>
-</tbody></table></div></section>
+<div class="scroll"><table class="terms"><thead><tr><th t>What it is meant to do</th><th t>Often called</th><th t>Today</th></tr></thead><tbody>
+<tr parts="compare"><td t><strong>Compare structures.</strong> See how two databases, or a database and a set of files, differ.</td><td t>Schema comparison</td></tr>
+<tr parts="migrations; deploy"><td t><strong>Manage database changes.</strong> Turn the differences into a numbered script, review it, run it, and check that the database is as you expect.</td><td t>Database DevOps, schema migration</td></tr>
+<tr parts="source-control"><td t><strong>Track changes.</strong> Keep the structure of a database as text files in Git, with branches, history and comparison.</td><td t>Version control</td></tr>
+<tr parts="move-data; pipelines"><td t><strong>Move and transform data.</strong> Import and export files, copy tables, and build steps that filter, join and reshape rows on the way.</td><td t>ETL and ELT, data pipelines</td></tr>
+<tr parts="streaming"><td t><strong>Follow changes in the data.</strong> Record which rows were added, changed or deleted, so that another program can use the changes.</td><td t>Change data capture (CDC)</td></tr>
+<tr parts="test-data: Create, Size"><td t><strong>Prepare test data.</strong> Fill tables with made-up rows that fit their columns.</td><td t>Synthetic data generation</td></tr>
+<tr parts="test-data: Masked copy, Rules, Report"><td t><strong>Protect personal information.</strong> Copy a database with names and other personal details replaced. A report says which columns were copied as they are.</td><td t>Data masking</td></tr>
+<tr parts="lineage"><td t><strong>See where data comes from.</strong> Trace a column back to its source, and see what depends on it.</td><td t>Data lineage, impact analysis</td></tr>
+<tr parts=""><td t><strong>Move to another kind of database.</strong> Convert types and structure on the way, and say what cannot be carried over. This is planned for after Alpha 0.4.</td><td t>Heterogeneous migration</td></tr>
+</tbody></table></div>
+<p class="small" t><strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.</p></section>
 <section><h2 t>What it looks like</h2>
 <div class="shots">
 @@picture 12-schema-comparison | The page where you choose what to compare | <strong>Compare.</strong> Choose two databases to see what differs.@@
