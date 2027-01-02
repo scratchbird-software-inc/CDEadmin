@@ -104,7 +104,6 @@
  "Read the licence": "阅读许可证",
  "Read the notices": "阅读声明",
  "Parts with other licences": "采用其他许可证的部分",
- "<strong>Diagram tools.</strong> The source code includes a copy of the ScratchBird Notation tools, which are under the GPL, version 2 or later. The terms of the GPL apply to that part. We have not yet decided how a release will handle this.": "<strong>画图工具。</strong>源代码里包含一份 ScratchBird Notation 工具，它采用 GPL 第 2 版或更新版本。这一部分适用 GPL 的条款。发布时如何处理这一点，我们还没有决定。",
  "<strong>Libraries.</strong> The program uses libraries by others, each under its own licence.": "<strong>程序库。</strong>程序使用了其他人编写的程序库，它们各有自己的许可证。",
  "<strong>Fonts.</strong> Inter and the two Noto Sans fonts on this site are under the SIL Open Font License 1.1: <a1>Inter</a>, <a2>Devanagari</a>, <a3>Gurmukhi</a>.": "<strong>字体。</strong>本站使用的 Inter 和两种 Noto Sans 字体采用 SIL Open Font License 1.1：<a1>Inter</a>、<a2>天城文</a>、<a3>古木基文</a>。",
  "Where it came from": "它的来历",
@@ -541,7 +540,6 @@
  "Health Reporter in ScratchBird Studio: infrastructure monitoring, alerting, availability reports and import from Nagios.": "ScratchBird Studio 的运行状况报告模块：基础设施监控、告警、可用性报告，以及从 Nagios 导入。",
  "A list of five computers that have not been checked yet": "五台尚未检查过的计算机的列表",
  "Until there is an installer": "在安装程序推出之前",
- "You cannot install Studio yet. There is still something to do, whatever you have time for.": "Studio 现在还不能安装。不过无论你有多少时间，都有可以做的事。",
  "Follow the road to the first release": "关注通往第一个版本的进展",
  "The list of what must be done before Alpha 0.4, and how far each point is.": "Alpha 0.4 发布之前必须完成的事项清单，以及每一项做到了哪一步。",
  "See the conditions": "查看发布条件",
@@ -693,5 +691,13 @@
  "Working": "可用",
  "Planned": "计划中",
  "What it does and will do": "它现在能做什么，将来会做什么",
- "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>可用：</strong>我们为它计划的每个部分都能正常工作。<strong>部分可用：</strong>其中一些部分能工作，或者才刚开始做。<strong>计划中：</strong>还没有任何部分能用。数字表示这些部分中有多少能用。这些数字由程序从进度报告中取得。选择一个词可查看详情。"
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>可用：</strong>我们为它计划的每个部分都能正常工作。<strong>部分可用：</strong>其中一些部分能工作，或者才刚开始做。<strong>计划中：</strong>还没有任何部分能用。数字表示这些部分中有多少能用。这些数字由程序从进度报告中取得。选择一个词可查看详情。",
+ "<strong>Diagram tools.</strong> ScratchBird Notation (SBN) is an open standard published under the PostgreSQL Licence. Anyone may develop their own implementation of the standard, including commercial implementations.": "<strong>画图工具。</strong>ScratchBird Notation（SBN）是一项开放标准，以 PostgreSQL 许可证发布。任何人都可以自行实现这一标准，包括用于商业用途。",
+ "The existing JavaScript reference tools are separately licensed under the GPL, version 2 or later. Some of these tools are currently included in Studio.": "现有的 JavaScript 参考工具另行采用 GPL 第 2 版或更新版本。其中一些工具目前包含在 Studio 中。",
+ "Before the first public installer is released, Studio is replacing these components with its own host-side Python implementations of the SBN standard, licensed under the PostgreSQL Licence.": "在第一个公开安装程序发布之前，Studio 正在用自己的 Python 实现替换这些组件。这些 SBN 标准的实现在主机端运行，采用 PostgreSQL 许可证。",
+ "The JavaScript tools will continue to be available as part of the independent ScratchBird Notation project under their existing licence.": "JavaScript 工具将继续作为独立的 ScratchBird Notation 项目的一部分提供，许可证不变。",
+ "Progress is recorded in the <a1>release gate</a>.": "进展记录在<a1>发布条件</a>中。",
+ "Alpha 0.4 will be the first public installer. We are completing the release tests, preparing the installation packages and replacing the bundled JavaScript notation tools with native Python implementations of the ScratchBird Notation standard.": "Alpha 0.4 将是第一个公开的安装程序。我们正在完成发布测试，准备安装包，并用 ScratchBird Notation 标准的原生 Python 实现替换随附的 JavaScript 标记工具。",
+ "This allows Studio to retain its permissive PostgreSQL licensing model while moving diagram processing to the host.": "这样，Studio 可以保持宽松的 PostgreSQL 许可方式，同时把图的处理移到主机端。",
+ "Until then, you can explore the program, follow the release conditions or build it from source and try the sample databases.": "在此之前，你可以先了解这个程序、关注发布条件，或者从源代码构建它并试用示例数据库。"
 }

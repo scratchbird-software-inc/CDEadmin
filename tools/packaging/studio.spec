@@ -30,7 +30,7 @@ helpers = [(str(p), 'sqlite') for p in SQLITE.glob('helpers/*/*.so')]
 datas += [(str(p), 'sqlite') for p in SQLITE.glob('helpers/*/*.so.json')]      # Studio checks each helper against the record beside it, so both go in unchanged
 datas += [(str(p), 'pgadmin/cdeadmin/native') for p in Path(os.environ.get('SBSTUDIO_SQLITE_CONFIG', ROOT / '.venv/lib')).glob('_cdeadmin_dbconfig*')]      # sqlite_native_component.py checks it against its .json, so it goes in unchanged
 
-# The clients of other databases come later as driver packs. pglast, mysql and libgravatar are also under the GPL: how a release handles that is not decided. Studio says which one is missing when a person picks such a database.
+# The clients of other databases come later as driver packs. pglast, mysql and libgravatar are also under the GPL: conditions 17 to 19 of docs/RELEASE_GATE.md say what replaces them. Studio says which one is missing when a person picks such a database.
 LATER = ['mariadb', 'mysql', '_mysql_connector', 'pglast', 'libgravatar', 'pyarrow', 'pandas', 'numpy', 'duckdb', '_duckdb', 'googleapiclient', 'google_auth_oauthlib', 'boto3', 'botocore', 'azure', 'msal', 'grpc', 'pymilvus', 'neo4j', 'cassandra', 'pymongo', 'bson',
          'clickhouse_connect', 'influxdb_client_3', 'opensearchpy', 'selenium', 'pytest', 'pip', 'setuptools', 'tkinter', 'IPython', 'matplotlib', 'config_local', 'config_distro']
 

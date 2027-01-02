@@ -202,6 +202,7 @@ def test_every_view_passes_the_notations_own_verifier():
 # ---- history, forecast and resources -------------------------------------------------------------------------------------------------------------------------------------------
 
 import history  # noqa: E402
+import pages  # noqa: E402
 import resources  # noqa: E402
 
 
@@ -405,3 +406,17 @@ def test_an_alpha_gate_counts_a_shared_dialog_once_and_leaves_proposals_out():
     gate = gates.assess({'number': 1, 'areas': {'m': ['a1', 'a2']}}, [module])
     assert (gate['accepted'], gate['working'], gate['left'], gate['percent']) == (3, 1, 2, 75)
     assert [[i['id'] for i in r['left']] for r in gate['rows']] == [['shared-part'], ['c2']]
+
+
+def test_a_release_condition_with_open_parts_cannot_be_met(monkeypatch):
+    """Condition 16 is counted from the records, so nobody can call it met while one of its jobs still needs the old notation tools."""
+    gate = json.loads((sr.HERE / 'release_gate.json').read_text(encoding='utf-8'))
+    wanted = next(g for g in gate['gates'] if g['number'] == 16)
+    record = [{'requirement': name, 'label': 'Job', 'state': 'missing'} for name in wanted['parts']]
+    modules = [{'stage': 'partial', 'areas': [{'id': 'x', 'controls': record}]}]
+    monkeypatch.setattr(pages.gates, 'gates', lambda: [])
+    assert '0 of these 3 are done: job, job, job.' in pages._gate_page(modules, '')
+    wanted['state'] = 'met'
+    monkeypatch.setattr(pages.json, 'loads', lambda text, real=json.loads: gate if '"releases"' in text else real(text))
+    with pytest.raises(SystemExit, match='is marked as met'):
+        pages._gate_page(modules, '')

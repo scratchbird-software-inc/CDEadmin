@@ -49,8 +49,9 @@ separate project. Copyright (c) 2026 ScratchBird Software Inc. and DDN contribut
 That code is licensed GPL-2.0-or-later, not under the PostgreSQL Licence. Its
 licence text, notices, source revision and file hashes are kept with it. The fonts
 beside it are under the SIL Open Font License 1.1. A distribution that includes this
-directory must meet the terms of the GPL for it. How a release will include or
-replace this component has not been decided.
+directory must meet the terms of the GPL for it. Before the first public installer is
+released, Studio replaces this component with its own host-side Python implementations
+of the ScratchBird Notation standard, under the PostgreSQL Licence.
 
 PostgreSQL grammar dependency
 ============================

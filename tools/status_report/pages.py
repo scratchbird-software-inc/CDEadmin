@@ -489,8 +489,18 @@ def _gate_page(modules: list[dict], footer: str) -> str:
         absent = [f for f in g['evidence'] if not (sr.ROOT / f).exists()]
         if absent:
             raise SystemExit('Release gate %d names a file that does not exist: %s' % (g['number'], ', '.join(absent)))
-    rows = ['<tr><td class="n">%d</td><th scope="row">%s</th><td>%s</td><td><span class="stage t-%s">%s %s</span></td><td>%s</td><td>%s</td></tr>' % (
-        g['number'], e(g['title']), e(g['requires']), GATE[g['state']][1], _symbol(*GATE[g['state']][2]), e(GATE[g['state']][0]), e(g['now'].format(**counted)), e(g['who'])) for g in gate['gates']]
+    recorded = {c['requirement']: c for m in modules for a in m['areas'] for c in a['controls'] if c.get('requirement')}
+
+    def parts(g: dict) -> dict:
+        found = [recorded[name] for name in g.get('parts', []) if name in recorded]
+        if len(found) != len(g.get('parts', [])) and len(modules) == len(sr.settings()['modules']):
+            raise SystemExit('Release gate %d names a part that is not in the records.' % g['number'])
+        done = sum(c['state'] == 'working' for c in found)
+        if g['state'] == 'met' and done < len(found):
+            raise SystemExit('Release gate %d is marked as met, but %d of its parts do not work yet.' % (g['number'], len(found) - done))
+        return {'parts': len(found), 'parts_done': done, 'part_names': ', '.join(c['label'][0].lower() + c['label'][1:] for c in found)}
+    rows = ['<tr id="condition-%d"><td class="n">%d</td><th scope="row">%s</th><td>%s</td><td><span class="stage t-%s">%s %s</span></td><td>%s</td><td>%s</td></tr>' % (
+        g['number'], g['number'], e(g['title']), e(g['requires']), GATE[g['state']][1], _symbol(*GATE[g['state']][2]), e(GATE[g['state']][0]), e(g['now'].format(**counted, **parts(g))), e(g['who'])) for g in gate['gates']]
     states = [g['state'] for g in gate['gates']]
     return _page('Release gate', (
         '<h1>The release gate</h1><p class="lead">What must be true before Alpha 0.4 is released, and how far each condition is.</p>'

@@ -104,7 +104,6 @@
  "Read the licence": "Прочитать лицензию",
  "Read the notices": "Прочитать уведомления",
  "Parts with other licences": "Части с другими лицензиями",
- "<strong>Diagram tools.</strong> The source code includes a copy of the ScratchBird Notation tools, which are under the GPL, version 2 or later. The terms of the GPL apply to that part. We have not yet decided how a release will handle this.": "<strong>Инструменты для схем.</strong> В исходный код входит копия инструментов ScratchBird Notation, которые распространяются под GPL версии 2 или новее. К этой части применяются условия GPL. Мы ещё не решили, как это будет устроено в выпуске.",
  "<strong>Libraries.</strong> The program uses libraries by others, each under its own licence.": "<strong>Библиотеки.</strong> Программа использует чужие библиотеки, каждая из них со своей лицензией.",
  "<strong>Fonts.</strong> Inter and the two Noto Sans fonts on this site are under the SIL Open Font License 1.1: <a1>Inter</a>, <a2>Devanagari</a>, <a3>Gurmukhi</a>.": "<strong>Шрифты.</strong> Inter и два шрифта Noto Sans на этом сайте распространяются под SIL Open Font License 1.1: <a1>Inter</a>, <a2>деванагари</a>, <a3>гурмукхи</a>.",
  "Where it came from": "Откуда взялся проект",
@@ -541,7 +540,6 @@
  "Health Reporter in ScratchBird Studio: infrastructure monitoring, alerting, availability reports and import from Nagios.": "Контроль состояния в ScratchBird Studio: мониторинг инфраструктуры, оповещения, отчёты о доступности и импорт из Nagios.",
  "A list of five computers that have not been checked yet": "Список из пяти компьютеров, которые ещё не проверялись",
  "Until there is an installer": "Пока нет установщика",
- "You cannot install Studio yet. There is still something to do, whatever you have time for.": "Установить Studio пока нельзя. Но кое-что можно сделать уже сейчас, сколько бы времени у вас ни было.",
  "Follow the road to the first release": "Следите за подготовкой первого выпуска",
  "The list of what must be done before Alpha 0.4, and how far each point is.": "Список того, что нужно сделать до Alpha 0.4, и состояние каждого пункта.",
  "See the conditions": "Посмотреть условия",
@@ -693,5 +691,13 @@
  "Working": "Работает",
  "Planned": "Запланировано",
  "What it does and will do": "Что он делает и что будет делать",
- "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>Работает:</strong> все запланированные части выполняют свою задачу. <strong>Работает частично:</strong> некоторые части её выполняют или только начаты. <strong>Запланировано:</strong> пока ничего не работает. Числа показывают, сколько из этих частей работает. Программа берёт их из отчёта о состоянии. Выберите слово, чтобы увидеть подробности."
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>Работает:</strong> все запланированные части выполняют свою задачу. <strong>Работает частично:</strong> некоторые части её выполняют или только начаты. <strong>Запланировано:</strong> пока ничего не работает. Числа показывают, сколько из этих частей работает. Программа берёт их из отчёта о состоянии. Выберите слово, чтобы увидеть подробности.",
+ "<strong>Diagram tools.</strong> ScratchBird Notation (SBN) is an open standard published under the PostgreSQL Licence. Anyone may develop their own implementation of the standard, including commercial implementations.": "<strong>Инструменты для схем.</strong> ScratchBird Notation (SBN) — открытый стандарт, опубликованный под лицензией PostgreSQL. Любой может создать собственную реализацию стандарта, в том числе коммерческую.",
+ "The existing JavaScript reference tools are separately licensed under the GPL, version 2 or later. Some of these tools are currently included in Studio.": "Существующие эталонные инструменты на JavaScript распространяются отдельно, под GPL версии 2 или новее. Некоторые из них сейчас входят в Studio.",
+ "Before the first public installer is released, Studio is replacing these components with its own host-side Python implementations of the SBN standard, licensed under the PostgreSQL Licence.": "До выхода первого общедоступного установщика Studio заменяет эти компоненты собственными реализациями стандарта SBN на Python, которые работают на стороне хоста и распространяются под лицензией PostgreSQL.",
+ "The JavaScript tools will continue to be available as part of the independent ScratchBird Notation project under their existing licence.": "Инструменты на JavaScript останутся доступны в составе независимого проекта ScratchBird Notation под их нынешней лицензией.",
+ "Progress is recorded in the <a1>release gate</a>.": "Ход работы отражён в <a1>условиях выпуска</a>.",
+ "Alpha 0.4 will be the first public installer. We are completing the release tests, preparing the installation packages and replacing the bundled JavaScript notation tools with native Python implementations of the ScratchBird Notation standard.": "Alpha 0.4 станет первым общедоступным установщиком. Мы завершаем проверки перед выпуском, готовим установочные пакеты и заменяем входящие в состав инструменты нотации на JavaScript нативными реализациями стандарта ScratchBird Notation на Python.",
+ "This allows Studio to retain its permissive PostgreSQL licensing model while moving diagram processing to the host.": "Так Studio сохраняет свободную лицензию PostgreSQL, а обработка схем переносится на хост.",
+ "Until then, you can explore the program, follow the release conditions or build it from source and try the sample databases.": "А пока можно познакомиться с программой, следить за условиями выпуска или собрать её из исходного кода и попробовать примеры баз данных."
 }

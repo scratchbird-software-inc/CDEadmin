@@ -104,7 +104,6 @@
  "Read the licence": "लाइसेंस पढ़ें",
  "Read the notices": "सूचनाएँ पढ़ें",
  "Parts with other licences": "दूसरे लाइसेंस वाले हिस्से",
- "<strong>Diagram tools.</strong> The source code includes a copy of the ScratchBird Notation tools, which are under the GPL, version 2 or later. The terms of the GPL apply to that part. We have not yet decided how a release will handle this.": "<strong>डायग्राम टूल।</strong> सोर्स कोड में ScratchBird Notation के टूल की एक कॉपी शामिल है, जो GPL के संस्करण 2 या उसके बाद के संस्करण के तहत हैं। उस हिस्से पर GPL की शर्तें लागू होती हैं। रिलीज़ में इसे कैसे सँभाला जाएगा, यह हमने अभी तय नहीं किया है।",
  "<strong>Libraries.</strong> The program uses libraries by others, each under its own licence.": "<strong>लाइब्रेरी।</strong> प्रोग्राम दूसरों की बनाई लाइब्रेरी इस्तेमाल करता है, और हर एक का अपना लाइसेंस है।",
  "<strong>Fonts.</strong> Inter and the two Noto Sans fonts on this site are under the SIL Open Font License 1.1: <a1>Inter</a>, <a2>Devanagari</a>, <a3>Gurmukhi</a>.": "<strong>फ़ॉन्ट।</strong> इस साइट के Inter और दो Noto Sans फ़ॉन्ट SIL Open Font License 1.1 के तहत हैं: <a1>Inter</a>, <a2>देवनागरी</a>, <a3>गुरमुखी</a>।",
  "Where it came from": "यह कहाँ से आया",
@@ -541,7 +540,6 @@
  "Health Reporter in ScratchBird Studio: infrastructure monitoring, alerting, availability reports and import from Nagios.": "ScratchBird Studio में हेल्थ रिपोर्टर: इंफ़्रास्ट्रक्चर मॉनिटरिंग, अलर्टिंग, उपलब्धता की रिपोर्ट और Nagios से इंपोर्ट।",
  "A list of five computers that have not been checked yet": "पाँच कंप्यूटरों की सूची, जिनकी अभी जाँच नहीं हुई है",
  "Until there is an installer": "जब तक इंस्टॉलर नहीं आता",
- "You cannot install Studio yet. There is still something to do, whatever you have time for.": "Studio को अभी इंस्टॉल नहीं किया जा सकता। फिर भी, आपके पास जितना भी समय हो, करने के लिए कुछ न कुछ है।",
  "Follow the road to the first release": "पहली रिलीज़ तक का रास्ता देखते रहें",
  "The list of what must be done before Alpha 0.4, and how far each point is.": "Alpha 0.4 से पहले जो काम होने चाहिए उनकी सूची, और हर एक कहाँ तक पहुँचा है।",
  "See the conditions": "शर्तें देखें",
@@ -693,5 +691,13 @@
  "Working": "काम करता है",
  "Planned": "योजना में",
  "What it does and will do": "यह क्या करता है और क्या करेगा",
- "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>काम करता है:</strong> इसके लिए जितने हिस्सों की योजना थी, वे सब अपना काम करते हैं। <strong>कुछ हद तक काम करता है:</strong> कुछ हिस्से अपना काम करते हैं, या उन पर काम बस शुरू हुआ है। <strong>योजना में:</strong> अभी कुछ भी काम नहीं करता। संख्याएँ बताती हैं कि उनमें से कितने हिस्से काम करते हैं। एक प्रोग्राम उन्हें स्थिति रिपोर्ट से लेता है। ब्योरा देखने के लिए कोई शब्द चुनें।"
+ "<strong>Working:</strong> every part that we planned for it does its job. <strong>Partly working:</strong> some parts do, or have only been started. <strong>Planned:</strong> nothing works yet. The numbers say how many of those parts work. A program takes them from the status report. Choose a word to see the details.": "<strong>काम करता है:</strong> इसके लिए जितने हिस्सों की योजना थी, वे सब अपना काम करते हैं। <strong>कुछ हद तक काम करता है:</strong> कुछ हिस्से अपना काम करते हैं, या उन पर काम बस शुरू हुआ है। <strong>योजना में:</strong> अभी कुछ भी काम नहीं करता। संख्याएँ बताती हैं कि उनमें से कितने हिस्से काम करते हैं। एक प्रोग्राम उन्हें स्थिति रिपोर्ट से लेता है। ब्योरा देखने के लिए कोई शब्द चुनें।",
+ "<strong>Diagram tools.</strong> ScratchBird Notation (SBN) is an open standard published under the PostgreSQL Licence. Anyone may develop their own implementation of the standard, including commercial implementations.": "<strong>डायग्राम टूल।</strong> ScratchBird Notation (SBN) एक खुला मानक है, जो PostgreSQL लाइसेंस के तहत प्रकाशित है। कोई भी इस मानक का अपना इम्प्लीमेंटेशन बना सकता है, व्यावसायिक भी।",
+ "The existing JavaScript reference tools are separately licensed under the GPL, version 2 or later. Some of these tools are currently included in Studio.": "मौजूदा JavaScript रेफ़रेंस टूल का लाइसेंस अलग है: GPL, संस्करण 2 या उसके बाद का। इनमें से कुछ टूल अभी Studio में शामिल हैं।",
+ "Before the first public installer is released, Studio is replacing these components with its own host-side Python implementations of the SBN standard, licensed under the PostgreSQL Licence.": "पहला सार्वजनिक इंस्टॉलर जारी होने से पहले Studio इन हिस्सों की जगह SBN मानक के अपने Python इम्प्लीमेंटेशन ला रहा है, जो होस्ट पर चलते हैं और PostgreSQL लाइसेंस के तहत हैं।",
+ "The JavaScript tools will continue to be available as part of the independent ScratchBird Notation project under their existing licence.": "JavaScript टूल स्वतंत्र ScratchBird Notation प्रोजेक्ट के हिस्से के रूप में अपने मौजूदा लाइसेंस के तहत उपलब्ध रहेंगे।",
+ "Progress is recorded in the <a1>release gate</a>.": "प्रगति <a1>रिलीज़ की शर्तों</a> में दर्ज की जाती है।",
+ "Alpha 0.4 will be the first public installer. We are completing the release tests, preparing the installation packages and replacing the bundled JavaScript notation tools with native Python implementations of the ScratchBird Notation standard.": "Alpha 0.4 पहला सार्वजनिक इंस्टॉलर होगा। हम रिलीज़ के टेस्ट पूरे कर रहे हैं, इंस्टॉलेशन पैकेज तैयार कर रहे हैं और साथ में दिए गए JavaScript नोटेशन टूल की जगह ScratchBird Notation मानक के नेटिव Python इम्प्लीमेंटेशन ला रहे हैं।",
+ "This allows Studio to retain its permissive PostgreSQL licensing model while moving diagram processing to the host.": "इससे Studio अपना उदार PostgreSQL लाइसेंस बनाए रख सकता है और डायग्राम की प्रोसेसिंग होस्ट पर आ जाती है।",
+ "Until then, you can explore the program, follow the release conditions or build it from source and try the sample databases.": "तब तक आप प्रोग्राम को देख सकते हैं, रिलीज़ की शर्तों पर नज़र रख सकते हैं, या उसे सोर्स कोड से बनाकर नमूना डेटाबेस आज़मा सकते हैं।"
 }

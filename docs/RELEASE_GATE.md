@@ -30,7 +30,7 @@ A release goes out when it passes its gate: a list of conditions. The conditions
 ## 2. Where it is kept
 
 * `tools/status_report/release_gate.json` holds the release stages and the conditions in plain words, with their state, what is known now, who acts, and the files that show it. Counts are not typed there. The report makes them.
-* The conditions keep the numbers of section 7 of `docs/ALPHA04_WORK_ORDER.md`.
+* Conditions 1 to 15 keep the numbers of section 7 of `docs/ALPHA04_WORK_ORDER.md`. The owner added 16 to 19 on 1 January 2027 (section 8).
 * Only the owner changes what a condition requires. A state goes to `met` only with evidence that another person can look at.
 
 ## 3. The alpha gates (approved 1 January 2027)
@@ -89,4 +89,26 @@ GitHub lends computers that run Linux, Windows and macOS. Python programs of thi
 ## 7. Still to decide
 
 1. The limits of the tests in section 4, and the stages for security in section 5.
-2. How a release handles the packages and small programs that are under the GPL.
+2. How an installer may bring a driver that is under the GPL. Somebody who knows licences has to confirm it.
+
+## 8. Parts under the GPL (owner, 1 January 2027)
+
+The JavaScript notation tools under the GPL are not part of the first public installer. Studio replaces them before then with its own host-side Python implementations of the ScratchBird Notation standard, under the PostgreSQL Licence. The JavaScript tools stay available in the ScratchBird Notation project under their own licence. The plan is in `docs/NOTATION_TOOLS.md`. The new tools are finished first; the installer does not merely leave the old ones out.
+
+Database drivers by others are outside Studio's code. Studio uses a driver without changing it, or writes its own from scratch. Many of the old pgAdmin interfaces are being dropped, and a library that only they need can go with them. Read in the code on the same day:
+
+| Package | Licence | Where it is used | What the decision means |
+|---|---|---|---|
+| `mysql-connector-python` | GPL 2 with an exception for open-source programs | MySQL connections | **Changed today** by `tools/driver_patches` (query attributes, metadata before execution). One driver of our own replaces both. |
+| `mariadb` | LGPL | MariaDB connections | **Changed today** by `tools/driver_patches` (exact dates and times, errors while fetching). One driver of our own replaces both. |
+| `pglast` | GPL 3 or later | The PostgreSQL provider's own modules import it to read SQL | Not a driver, so the rule does not cover it. Our patch changes only how it is built. Our own wrapper around `libpg_query` (BSD licence) replaces it. |
+| `libgravatar` | GPL 3 | One function of the old pgAdmin browser, for the picture beside a user's name | Nothing else needs it. It is removed. |
+
+These are four conditions of the release gate for Alpha 0.4:
+
+| No. | Condition | Done when |
+|---|---|---|
+| 16 | Studio's own notation tools | The installer holds no JavaScript notation tool. Three jobs still use them: reading stored catalogs and data back (NT-CON-8), combining two versions (NT-CON-9), and checking catalogs and data (NT-VER-5). The rest of the notation tools stays in gate 3. |
+| 17 | A driver of our own for MySQL and MariaDB | One driver, written from scratch from the published protocol, passes the tests that the changed drivers pass now, and `tools/driver_patches` no longer changes a driver. |
+| 18 | Reading PostgreSQL's SQL without `pglast` | Our own wrapper passes the same PostgreSQL tests, and `pglast` is no longer in `requirements.txt`. |
+| 19 | No picture from another website | `libgravatar`, its setting and its function are gone. |
